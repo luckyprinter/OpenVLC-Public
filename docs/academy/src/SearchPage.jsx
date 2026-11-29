@@ -20,7 +20,7 @@ const rows=[
  {scope:'learn',title:'Foundations',description:'Learn encoding, optical detection and reconstruction step by step.',keywords:'beginner basics symbol threshold',href:'#foundations',label:'Beginner exercise'},
  ...codeLessons.map(item=>({scope:'code',title:item.name,description:item.summary,keywords:item.path+' '+item.lines.map(line=>line[0]).join(' '),href:route('code',item.id),label:'Annotated code'})),
  ...repoIndex.map(item=>({scope:'pinned',title:item.path.split('/').at(-1),description:item.path,keywords:item.summary+' '+item.symbols.map(s=>s.name).join(' ')+' '+item.headings.map(h=>h.title).join(' '),href:route('deepdive',item.path),label:'Pinned source'})),
- ...revision.files.map(item=>({scope:'current',status:item.status,title:item.path.split('/').at(-1),description:item.path,keywords:item.status,href:base+(item.status==='removed'?revision.oldRef:revision.currentRef)+'/'+item.path.split('/').map(encodeURIComponent).join('/'),label:item.status==='removed'?'Removed · historical file':item.status+' · audit baseline',external:true})),
+ ...revision.files.map(item=>({scope:'current',sourcePath:item.path,status:item.status,title:item.path.split('/').at(-1),description:item.path,keywords:item.status,href:base+(item.status==='removed'?revision.oldRef:revision.currentRef)+'/'+item.path.split('/').map(encodeURIComponent).join('/'),label:item.status==='removed'?'Removed · historical file':item.status+' · audit baseline',external:true})),
 ];
 const scopes=[['all','All results'],['learn','Learning'],['code','Code lessons'],['pinned','Pinned files'],['current','Current audit baseline']];
 const counts=revision.files.reduce((acc,file)=>({...acc,[file.status]:(acc[file.status]||0)+1}),{});
@@ -52,6 +52,7 @@ export default function SearchPage({initialScope}){
     <span><small>{row.label}</small><strong>{row.title}</strong><span className="search-description">{row.description}</span></span>
     <ArrowUpRight size={18} aria-hidden="true"/>
    </a>
+   {row.sourcePath&&<a className="search-source-reader" href={route('source',row.sourcePath)}>Inspect file inside Academy</a>}
   </li>)}</ul>
   {result.length>limit&&<button className="search-more" onClick={()=>setLimit(value=>value+30)}>Show more results</button>}
  </section>

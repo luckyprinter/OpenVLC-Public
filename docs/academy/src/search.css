@@ -22,3 +22,5 @@
 .revision-counts{margin:.75rem 0;gap:.75rem}
 .revision-counts span{padding:.5rem;background:var(--panel2);border-radius:.4rem;font-size:.875rem}
 .source-version-note select{min-height:44px;margin:.5rem;padding:.4rem;border:1px solid var(--line);border-radius:.3rem;background:var(--panel);color:var(--ink)}
+
+.academy-search-results li a.search-source-reader{min-height:44px;margin-top:.25rem;font-size:.875rem;text-decoration:underline;color:var(--amber);padding:.45rem .8rem;justify-content:flex-start;}

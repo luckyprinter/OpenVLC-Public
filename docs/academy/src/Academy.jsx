@@ -12,6 +12,7 @@ import Foundations, { OpticalIntro } from './Foundations.jsx';
 import {AccessibleTabs} from './AccessibleTabs.jsx';
 import {stages,paths,appScreens,settingCatalog,dataTopics} from './learningCatalog.js';
 import {ErrorBoundary} from './ErrorBoundary.jsx';
+const CurrentSource = React.lazy(() => import('./CurrentSource.jsx'));
 const Workshop = React.lazy(() => import('./Workshop.jsx'));
 const SearchPage = React.lazy(() => import('./SearchPage.jsx'));
 const CodeStudio = React.lazy(() => import('./CodeStudio.jsx'));
@@ -322,7 +323,7 @@ const navigation = [
 function readRoute(){
  const [page,selection]=window.location.hash.slice(1).split('/');
  if(page==='foundations'||page==='workshop') return {view:page};
- if(['journey','atlas','search','deepdive'].includes(page)) {
+ if(['journey','atlas','search','deepdive','source'].includes(page)) {
   let decoded;try{decoded=selection?decodeURIComponent(selection):undefined;}catch{decoded=undefined;}
   return {view:page,selection:decoded};
  }
@@ -382,10 +383,11 @@ export default function Academy(){
    {view==='lab'&&<React.Suspense fallback={<p className="deep-dive-loading" role="status">Loading transfer lab…</p>}><TransferLab guided={selection==='guided'} onOpenCode={openCode}/></React.Suspense>}
    {view==='deepdive'&&<React.Suspense fallback={<div className="deep-dive-loading" role="status">Loading the pinned repository index…</div>}><DeepDive onOpenCode={openCode} initialPath={selection}/></React.Suspense>}
    {view==='search'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading search index…</p>}><SearchPage initialScope={selection}/></React.Suspense>}
+   {view==='source'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading source reader…</p>}><CurrentSource path={selection}/></React.Suspense>}
    {view==='workshop'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading operator workshop…</p>}><Workshop/></React.Suspense>}
    {view==='practice'&&<PracticePage openPath={openPath} onOpenCode={openCode}/>}
    {view==='path'&&<PathDetail key={selection} id={selection} onBack={backToPaths}/>}
   </ErrorBoundary></motion.div></AnimatePresence></main>
-  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
+  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><a href="./guide/">STATIC LEARNING GUIDE</a><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
  </div>
 }

@@ -2,28 +2,13 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowUpRight, Code2, Search} from 'lucide-react';
 import repoIndex from './data/repo-index.json';
 import {codeLessons} from './lessonCatalog.js';
+import {readVerifiedSource} from './sourceReader.js';
 import './deep-dive.css';
 
 const REPO='https://github.com/luckyprinter/OpenVLC-Public';
 const SOURCE_PIN='411f183a8592d8285118f613bb4909c5bbd9d3cc';
 
-async function fetchSource(file, signal) {
- const path=file.path.split('/').map(encodeURIComponent).join('/');
- const response=await fetch(`https://raw.githubusercontent.com/luckyprinter/OpenVLC-Public/${SOURCE_PIN}/${path}`,{signal});
- if(!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
- const bytes=new Uint8Array(await response.arrayBuffer());
- if(bytes.length!==file.bytes) throw new Error('Source size does not match the index');
- if(globalThis.crypto?.subtle) {
-  const header=new TextEncoder().encode(`blob ${bytes.length}\0`);
-  const blob=new Uint8Array(header.length+bytes.length);
-  blob.set(header);
-  blob.set(bytes,header.length);
-  const digest=new Uint8Array(await crypto.subtle.digest('SHA-1',blob));
-  const hash=Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
-  if(hash!==file.blob) throw new Error('Source blob does not match the index');
- }
- return new TextDecoder().decode(bytes);
-}
+const fetchSource=(file,signal)=>readVerifiedSource(file,SOURCE_PIN,signal);
 const link=(path,ref,lines='')=>{const firstRange=lines?lines.split(',')[0].trim():'';return REPO+'/blob/'+ref+'/'+path+(firstRange?'#L'+firstRange.replace('-','-L'):'');};
 const formatLines=(lines='')=>lines.split(',').map(part=>'L'+part.trim().replace('-','–L')).join(', ');
 
@@ -144,12 +129,13 @@ export default function DeepDive({onOpenCode,initialPath}) {
   if(cached!==undefined){setSource({path:sourceFile.path,value:cached,status:'ready'});return;}
   setSource({path:sourceFile.path,status:'loading'});
   const request=new AbortController();
+  const timeout=setTimeout(()=>{request.abort();setSource({path:sourceFile.path,status:'error'});},12000);
   fetchSource(sourceFile,request.signal).then(value=>{
    if(!request.signal.aborted){cache.current.set(sourceFile.path,value);setSource({path:sourceFile.path,value,status:'ready'});}
   }).catch(()=>{
    if(!request.signal.aborted) setSource({path:sourceFile.path,status:'error'});
-  });
-  return ()=>request.abort();
+  }).finally(()=>clearTimeout(timeout));
+  return ()=>{clearTimeout(timeout);request.abort();};
  },[sourceFile,attempt]);
  const sourceStatus=source?.path===current?.path?source?.status??'loading':'loading';
  const activeSourceLines=activeSymbol&&sourceStatus==='ready'

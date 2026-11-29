@@ -453,3 +453,16 @@
 .source-version-note a{display:inline-flex;min-height:44px;align-items:center;gap:.4rem;text-decoration:underline;color:var(--ink)}
 @media(min-width:721px) and (max-width:1020px){.academy-header nav{gap:.55rem}.academy-search-trigger{flex-basis:32px;width:32px}.academy-header{padding-inline:1rem}}
 @media(max-width:720px){.academy-search-trigger{margin-left:auto}.academy-header{gap:.5rem}}
+
+/* Evidence-driven atlas layout: a compact picker on narrow screens, rich cards on desktop. */
+.atlas-mobile-picker{display:none}
+.academy-shell :is(.atlas-screen-card>p,.atlas-data-card>p,.atlas-setting-list button span){font-size:.875rem;line-height:1.5}
+.academy-shell :is(.atlas-screen-card>span,.atlas-screen-card>i,.atlas-setting-list button small){font-size:.75rem}
+.academy-footer>div:first-child>p{font-size:.875rem}
+.academy-footer .footer-bottom{font-size:.75rem;line-height:1.5;letter-spacing:0}
+@media(max-width:720px){
+ .atlas-mobile-picker{display:grid;gap:.35rem;font-size:.875rem;font-weight:650;min-width:0;color:var(--ink)}
+ .atlas-mobile-picker select{min-height:44px;width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:.4rem;padding:.55rem;background:var(--panel);color:var(--ink);font:inherit}
+ .atlas-screen-grid,.atlas-data-grid,.atlas-setting-list{display:none}
+ .atlas-settings-sidebar{display:grid;gap:.6rem}
+}

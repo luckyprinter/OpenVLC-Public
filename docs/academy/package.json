@@ -10,7 +10,10 @@
     "test:visual": "node scripts/visual-smoke.mjs",
     "test": "node --test",
     "test:source": "node scripts/verify-source.mjs",
-    "test:budget": "node scripts/check-budget.mjs"
+    "test:budget": "node scripts/check-budget.mjs",
+    "test:a11y": "node scripts/accessibility-smoke.mjs",
+    "test:cross-browser": "node scripts/cross-browser-smoke.mjs",
+    "test:performance": "node scripts/performance-smoke.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.18.2",

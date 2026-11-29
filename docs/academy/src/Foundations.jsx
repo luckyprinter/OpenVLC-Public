@@ -20,17 +20,21 @@ const recovered = runRound({ round: 2, received: incomplete, condition: 'corrupt
 
 export function OpticalIntro() {
   const [on, setOn] = useState(true);
+  const [history, setHistory] = useState([0,1,0,1]);
+  const [pulse, setPulse] = useState(0);
+  function send(bit){setOn(Boolean(bit));setHistory(previous=>[...previous.slice(-7),bit]);setPulse(previous=>previous+1);}
   return <div className="optical-intro">
-    <div className="optical-intro-label">A single optical symbol</div>
+    <div className="optical-intro-label"><span>LIVE INTERACTION · TEACHING MODEL</span><strong>A single optical symbol</strong></div>
     <div className={'optical-chain'+(on ? ' is-lit' : '')}>
       <span><CircuitBoard aria-hidden="true"/>ESP32</span>
-      <span><Lightbulb aria-hidden="true"/>LED</span>
+      <span><Lightbulb aria-hidden="true"/>LED{on&&pulse>0&&<i className="optical-pulse" key={pulse} aria-hidden="true"/>}</span>
       <span><CircuitBoard aria-hidden="true"/>Receiver</span>
     </div>
     <div className="optical-actions">
-      <div><button aria-pressed={!on} onClick={()=>setOn(false)}>Send 0</button><button aria-pressed={on} onClick={()=>setOn(true)}>Send 1</button></div>
+      <div><button aria-pressed={!on} onClick={()=>send(0)}>Send 0</button><button aria-pressed={on} onClick={()=>send(1)}>Send 1</button></div>
       <output>{on ? 'LED on · symbol 1' : 'LED off · symbol 0'}</output>
     </div>
+    <div className="optical-history"><div><b>Recent logical symbols</b><code>{history.join(' ')}</code></div><svg viewBox="0 0 640 112" role="img" aria-label={'Modeled waveform: '+history.join(' ')}><path d="M0 24H640 M0 88H640" stroke="currentColor" strokeOpacity=".15" strokeDasharray="4 6" fill="none"/><path d={scopePath(history.join(''))} stroke="currentColor" strokeWidth="3" fill="none" vectorEffect="non-scaling-stroke"/></svg><p>Conceptual OOK trace · not measured telemetry</p></div>
   </div>;
 }
 

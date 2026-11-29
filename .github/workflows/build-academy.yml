@@ -53,6 +53,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:visual
       - run: npm run test:cross-browser
+      - run: npm run test:release
       - run: npm run test:performance
       - name: Install pinned accessibility test engine
         run: npm install --prefix "$RUNNER_TEMP/academy-a11y" --ignore-scripts --no-audit --no-fund --no-package-lock axe-core@4.10.3

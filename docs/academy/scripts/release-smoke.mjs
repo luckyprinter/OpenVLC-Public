@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {paths,topicNotes} from '../src/learningCatalog.js';
+const reports=[];
+await mkdir('artifacts',{recursive:true});
+const server=await preview({preview:{host:'127.0.0.1',port:4178,strictPort:true}});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const base='http://127.0.0.1:4178/';
+const path='application-source/gui_dev_v3/serial/transfer_plan.py';
+const ref='e79b4d19eb1f7c5248983bdfda954695b4685a96';
+const raw='https://raw.githubusercontent.com/luckyprinter/OpenVLC-Public/'+ref+'/'+path;
+const bytes=execFileSync('git',['show',ref+':'+path]);
+try{
+ const noJs=await browser.newPage({javaScriptEnabled:false});
+ await noJs.goto(base);
+ await noJs.getByRole('link',{name:'Read the learning guide'}).click();
+ await noJs.getByRole('heading',{name:'OpenVLC Academy learning guide'}).waitFor();
+ for(const p of paths){
+  await noJs.goto(base+'guide/'+p.id+'/');
+  await noJs.getByRole('heading',{name:p.title,exact:true,level:1}).waitFor();
+  assert.equal(await noJs.locator('article').count(),topicNotes[p.id].length);
+ }
+ const sitemap=await readFile('dist/sitemap.xml','utf8');
+ assert.equal((sitemap.match(/<loc>/g)||[]).length,paths.length+2);
+ reports.push({check:'JavaScript-free guide, full lesson text, sitemap',result:'pass'});
+ await noJs.close();
+ const page=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ let mode='tampered';
+ await page.route(raw,route=>route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},body:mode==='tampered'?Buffer.alloc(bytes.length,88):bytes}));
+ await page.goto(base+'#source/'+encodeURIComponent(path));
+ await page.getByRole('alert').filter({hasText:'The source could not be verified'}).waitFor();
+ assert.equal(await page.locator('.current-source-lines').count(),0);
+ mode='valid';
+ await page.getByRole('button',{name:'Retry source request'}).click();
+ await page.getByText('Source byte count and Git blob hash verified.').waitFor();
+ await page.getByRole('searchbox',{name:'Find text in this file'}).fill('part_size');
+ await page.getByRole('button',{name:'Go to match'}).click();
+ await page.locator('.source-line-active').waitFor();
+ assert.match(await page.locator('.source-line-active').innerText(),/part_size/);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=391);
+ await page.screenshot({path:'artifacts/current-source-390.png',fullPage:true});
+ reports.push({check:'Tampered source rejected, retry and verified search',result:'pass'});
+ await page.goto(base+'#source/'+encodeURIComponent('missing.py'));
+ await page.getByRole('heading',{name:'Source file not found'}).waitFor();
+ assert.deepEqual(errors,[]);
+ reports.push({check:'Unknown source route fails gracefully',result:'pass'});
+ await page.close();
+}finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile('artifacts/release-smoke.json',JSON.stringify(reports,null,2));}
+console.log(JSON.stringify(reports,null,2));

@@ -13,7 +13,8 @@
     "test:budget": "node scripts/check-budget.mjs",
     "test:a11y": "node scripts/accessibility-smoke.mjs",
     "test:cross-browser": "node scripts/cross-browser-smoke.mjs",
-    "test:performance": "node scripts/performance-smoke.mjs"
+    "test:performance": "node scripts/performance-smoke.mjs",
+    "test:release": "node scripts/release-smoke.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.18.2",

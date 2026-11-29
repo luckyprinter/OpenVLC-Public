@@ -5,3 +5,10 @@ Adopt the repository-root .opencode/agents definitions. The Code Reviewer and Re
 A perfect score requires evidence in every category, not an assertion that the code is flawless: production/preview parity, accurate pinned explanations, automated and manual accessible interaction, field performance, security review, full regression tests, independently observed learner outcomes, complete source drift review and a reproducible release. Missing evidence blocks a perfect rating. Browser simulations must never be described as measured optical hardware results.
 
 Current increment: guided operator workshop with deterministic real model, newer application excerpts (part planner, serial buffer, ordered batch reading, receiver storage lock, strict BER), crosslinks and additional tests. Existing pinned lessons are retained. Newer source is not fully re-annotated. Real hardware, manual assistive technology and learner testing remain external requirements.
+
+## Review increment
+
+- Device-local learning dashboard and lesson deep links; keyboard-focused navigation and explicitly confirmed reset.
+- Single-group receiver lab demonstrates accepted/duplicate/conflicting parts, CRC and bounded serial parsing. This intentionally does not simulate disk or multiple pending groups, TTL, or measured optical conditions.
+- Build-generated `academy-release.json` and `review/` identify exact build inputs and review tasks; these are provenance, not CI results.
+- Performance gate uses the median of three fresh Chromium loads per profile; LCP <= 2.5 s and CLS <= 0.1. This is controlled lab evidence, not a statistically valid field percentile or INP measurement.

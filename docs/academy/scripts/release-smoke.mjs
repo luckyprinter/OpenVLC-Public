@@ -23,6 +23,8 @@ try{
   await noJs.getByRole('heading',{name:p.title,exact:true,level:1}).waitFor();
   assert.equal(await noJs.locator('article').count(),topicNotes[p.id].length);
  }
+ await noJs.goto(base+'review/');await noJs.getByRole('heading',{name:'Review the Academy'}).waitFor();
+ const manifest=JSON.parse(await readFile('dist/academy-release.json','utf8'));assert.equal(manifest.commit,execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim());assert.equal(manifest.lessons,Object.values(topicNotes).reduce((sum,x)=>sum+x.length,0));
  const sitemap=await readFile('dist/sitemap.xml','utf8');
  assert.equal((sitemap.match(/<loc>/g)||[]).length,paths.length+2);
  reports.push({check:'JavaScript-free guide, full lesson text, sitemap',result:'pass'});

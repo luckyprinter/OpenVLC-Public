@@ -15,6 +15,7 @@ import {ErrorBoundary} from './ErrorBoundary.jsx';
 import {ResumeCard,ProgressMeter} from './LearningDashboard.jsx';
 import {readProgress,writeProgress,validLessonIndex} from './progressModel.js';
 const LearningDashboard = React.lazy(() => import('./LearningDashboard.jsx'));
+const HardwareLab = React.lazy(() => import('./HardwareLab.jsx'));
 const ReceiverLab = React.lazy(() => import('./ReceiverLab.jsx'));
 const CurrentSource = React.lazy(() => import('./CurrentSource.jsx'));
 const Workshop = React.lazy(() => import('./Workshop.jsx'));
@@ -109,7 +110,7 @@ function StageTraceDetails({stage,onOpenCode}) {
  </section>
 }
 
-function Brand(){return <a className="academy-brand" href="#home" aria-label="OpenVLC Academy home"><span className="brand-mark"><Waves size={19}/></span><span>OPENVLC <b>ACADEMY</b></span></a>}
+function Brand(){return <a className="academy-brand" href="#home" aria-label="OpenVLC Academy home"><span className="brand-mark" aria-hidden="true"><Waves size={19}/></span><span className="brand-wordmark">OPENVLC <b>ACADEMY</b></span></a>}
 
 function StageVisual({stage,animateScene}){
  const base = <div className="stage-visual-top"><span>INTERACTIVE SIGNAL MODEL</span><span>STAGE {String(stages.findIndex(s=>s.id===stage.id)+1).padStart(2,'0')} / 08</span></div>;
@@ -260,6 +261,7 @@ function HomePage({navigate}){
    </div>
    <OpticalIntro/>
    <div className="home-quick-links" aria-label="Quick access">
+    <button onClick={()=>navigate('hardware')}><Cpu size={20} aria-hidden="true"/><span><b>Explore the hardware</b><small>Trace GPIO to light</small></span><ArrowRight size={17} aria-hidden="true"/></button>
     <button onClick={()=>navigate('workshop')}><CircuitBoard size={20} aria-hidden="true"/><span><b>Try TX/RX workshop</b><small>Operate a file transfer</small></span><ArrowRight size={17} aria-hidden="true"/></button>
     <button onClick={()=>navigate('code')}><Code2 size={20} aria-hidden="true"/><span><b>Open Code Studio</b><small>Trace actual source</small></span><ArrowRight size={17} aria-hidden="true"/></button>
     <button onClick={()=>navigate('search')}><Search size={20} aria-hidden="true"/><span><b>Search the Academy</b><small>Find a topic or function</small></span><ArrowRight size={17} aria-hidden="true"/></button>
@@ -286,7 +288,7 @@ const navigation = [
 
 function readRoute(){
  const [page,selection,lesson]=window.location.hash.slice(1).split('/');
- if(page==='foundations'||page==='workshop'||page==='progress'||page==='receiver') return {view:page};
+ if(page==='foundations'||page==='workshop'||page==='progress'||page==='receiver'||page==='hardware') return {view:page};
  if(['journey','atlas','search','deepdive','source'].includes(page)) {
   let decoded;try{decoded=selection?decodeURIComponent(selection):undefined;}catch{decoded=undefined;}
   return {view:page,selection:decoded};
@@ -300,8 +302,13 @@ function readRoute(){
 export default function Academy(){
  const [route,setRoute]=useState(readRoute);
  const {view,selection,lessonIndex}=route;
- React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',['code']:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',receiver:'Receiver engineering lab',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
+ React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',['code']:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',receiver:'Receiver engineering lab',hardware:'Hardware explorer',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
  const [menu,setMenu]=useState(false);
+ const header=React.useRef(null);
+ const menuButton=React.useRef(null);
+ const closeMenu=()=>{setMenu(false);menuButton.current?.focus();};
+ const toggleMenu=()=>{if(menu){closeMenu();return;}setMenu(true);requestAnimationFrame(()=>header.current?.querySelector('nav button')?.focus());};
+ React.useEffect(()=>{if(!menu)return;const closeOutside=event=>{if(!header.current?.contains(event.target))setMenu(false);};const media=window.matchMedia('(min-width: 721px)');const onResize=event=>{if(event.matches)setMenu(false);};document.addEventListener('pointerdown',closeOutside);media.addEventListener('change',onResize);return()=>{document.removeEventListener('pointerdown',closeOutside);media.removeEventListener('change',onResize);};},[menu]);
  const reduceMotion=useReducedMotion();
  const main=React.useRef(null);
  const navigate=page=>{
@@ -327,16 +334,17 @@ export default function Academy(){
  },[]);
  return <div className="academy-shell">
   <button type="button" className="academy-skip" onClick={()=>main.current?.focus()}>Skip to content</button>
-  <header className="academy-header" onKeyDown={event=>{if(event.key==='Escape'&&menu){setMenu(false);event.currentTarget.querySelector('.mobile-menu')?.focus();}}}>
+  <header ref={header} className="academy-header" onKeyDown={event=>{if(event.key==='Escape'&&menu){event.preventDefault();closeMenu();}}}>
    <Brand/>
    <nav id="academy-nav" aria-label="Academy" className={menu?'open':''}>
     {navigation.map(([id,label])=>{
      const active=view===id||(id==='paths'&&(view==='path'||view==='foundations'||view==='progress'));
      return <button key={id} className={active?'active':''} aria-current={active?'page':undefined} onClick={()=>navigate(id)}>{label}</button>;
     })}
+    <div className="mobile-extra-links" aria-label="More learning tools"><span>HANDS-ON &amp; PERSONAL</span>{[['hardware','Hardware explorer'],['workshop','Operator workshop'],['receiver','Receiver lab'],['progress','My learning']].map(([id,label])=><button key={id} aria-current={view===id?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</div>
    </nav>
    <button className="academy-search-trigger" aria-label="Search Academy" title="Search Academy" onClick={()=>navigate('search')}><Search size={20} aria-hidden="true"/></button>
-   <button className="mobile-menu" onClick={()=>setMenu(v=>!v)} aria-label="Toggle navigation" aria-controls="academy-nav" aria-expanded={menu}>{menu?<X/>:<Menu/>}</button>
+   <button ref={menuButton} className="mobile-menu" onClick={toggleMenu} aria-label="Toggle navigation" aria-controls="academy-nav" aria-expanded={menu}>{menu?<X/>:<Menu/>}</button>
   </header>
   <main ref={main} tabIndex={-1} className="academy-main"><AnimatePresence mode="wait" initial={false}><motion.div key={view+':'+(selection||'')+':'+(lessonIndex??'')} className="academy-page-transition" initial={reduceMotion?false:{y:10}} animate={{y:0}} exit={{y:reduceMotion?0:-8}} transition={{duration:reduceMotion?0:.2,ease:'easeOut'}}>
    <ErrorBoundary key={view+':'+(selection||'')}>{view==='home'&&<HomePage navigate={navigate}/>}
@@ -349,6 +357,7 @@ export default function Academy(){
    {view==='deepdive'&&<React.Suspense fallback={<div className="deep-dive-loading" role="status">Loading the pinned repository index…</div>}><DeepDive onOpenCode={openCode} initialPath={selection}/></React.Suspense>}
    {view==='search'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading search index…</p>}><SearchPage initialScope={selection}/></React.Suspense>}
    {view==='source'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading source reader…</p>}><CurrentSource path={selection}/></React.Suspense>}
+   {view==='hardware'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading hardware explorer…</p>}><HardwareLab/></React.Suspense>}
    {view==='receiver'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading receiver engineering lab…</p>}><ReceiverLab/></React.Suspense>}
    {view==='workshop'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading operator workshop…</p>}><Workshop/></React.Suspense>}
    {view==='practice'&&<PracticePage openPath={openPath} onOpenCode={openCode}/>}

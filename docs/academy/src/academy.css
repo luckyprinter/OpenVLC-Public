@@ -517,3 +517,19 @@
  .academy-shell :is(.trace-tabs,.atlas-main-tabs,.source-map-tabs) button{padding:.55rem .4rem;text-align:center;justify-content:center;font:650 .75rem/1.35 system-ui,sans-serif;min-width:0}
  .academy-shell .trace-tabs button:last-child{grid-column:1/-1}
 }
+
+/* Header geometry is tested independently of the document's clipped width. */
+.mobile-extra-links{display:none}
+@media(max-width:720px){
+ .academy-header{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;padding-inline:12px}
+ .academy-header .academy-brand{min-width:0;gap:7px;letter-spacing:.035em;white-space:normal;line-height:1.1}
+ .academy-header .brand-mark{flex:0 0 32px;width:32px;height:32px;border-radius:9px}
+ .academy-header .brand-wordmark{min-width:0;overflow-wrap:normal;font-size:.75rem}
+ .academy-header .brand-wordmark b{display:block;margin-top:2px}
+ .academy-header .academy-search-trigger{grid-column:2;grid-row:1;margin:0;width:44px}
+ .academy-header .mobile-menu{grid-column:3;grid-row:1;width:44px;padding:8px}
+ .academy-header nav.open{top:100%;box-shadow:0 10px 22px #20293616}
+ .mobile-extra-links{display:grid;padding-top:.7rem}
+ .mobile-extra-links>span{font:.7rem var(--mono);color:var(--muted);padding:.45rem .2rem}
+ .academy-header .mobile-extra-links button{font-weight:550}
+}

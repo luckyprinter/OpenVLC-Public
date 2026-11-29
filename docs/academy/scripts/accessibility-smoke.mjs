@@ -11,7 +11,7 @@ const result=[];
 const routes=[
  ['home','.academy-reading-home'],['progress','.learning-dashboard'],['path/start/0','.focused-lesson'],['journey','.journey-section'],['atlas','.app-atlas-section'],
  ['foundations','.foundation-lesson'],['lab','.transfer-lab'],['code','.code-studio'],['deepdive','.deep-dive-section'],
- ['practice','.practice-page'],['workshop','.workshop-page'],['receiver','.receiver-lab'],['search','.academy-search-page'],['search/current','.revision-counts']
+ ['practice','.practice-page'],['workshop','.workshop-page'],['receiver','.receiver-lab'],['hardware','.hardware-page'],['search','.academy-search-page'],['search/current','.revision-counts']
 ];
 async function scan(page,width,route){
  await page.evaluate(()=>document.fonts.ready.then(()=>true));
@@ -37,6 +37,9 @@ try{
     for(const [button,label] of [['Use sample file','configure'],['Prepare transmission','transmit'],['Start transmission','receive'],['Repeat full round','recovered'],['Inspect reference comparison','compare']]){
      await page.getByRole('button',{name:button,exact:true}).click();await scan(page,width,route+'/'+label);
     }
+   }else if(route==='hardware'){
+    await scan(page,width,route+'/normal');
+    await page.getByLabel('Driver polarity').selectOption('active-low');await page.getByLabel('Output mode').selectOption('idle');await scan(page,width,route+'/idle');
    }else if(route==='receiver'){
     await scan(page,width,route+'/initial');
     for(const n of [3,1,2])await page.getByRole('button',{name:'Receive part '+n,exact:true}).click();

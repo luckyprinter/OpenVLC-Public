@@ -219,3 +219,5 @@
  .home-resume-wrap .learning-resume-stat .learning-meter,.home-resume-wrap .learning-resume-stat>span{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){.rig-photon{display:none}.rig-bulb,.rig-beam,.rig-ray{transition:none}}
+
+@media(min-width:1051px){.home-quick-links{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:721px) and (max-width:1050px){.home-quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}}

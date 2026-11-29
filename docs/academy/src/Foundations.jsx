@@ -95,6 +95,7 @@ function Detector() {
       </dl>
     </div>
     <p>Try raising the threshold past 0.63. The result flips when at least two samples fall on the same side. These normalized values illustrate the decision and carry no voltage or hardware measurement.</p>
+    <a className="foundation-link" href="#hardware">Explore the hardware and driver polarity</a>
   </>;
 }
 

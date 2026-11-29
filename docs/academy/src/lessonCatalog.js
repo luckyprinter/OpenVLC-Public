@@ -998,3 +998,37 @@ codeLessons.push(...[
     "concept": "Optical validation and filesystem persistence are separate concerns."
   }
 ]);
+
+codeLessons.push({
+  "id": "tx-polarity",
+  "level": "FIRMWARE · TX",
+  "name": "Map logical light to GPIO and idle levels",
+  "path": "firmware/tx/tx.ino",
+  "ref": "411f183a8592d8285118f613bb4909c5bbd9d3cc",
+  "range": "116-120",
+  "lang": "cpp",
+  "summary": "The TX firmware separates logical optical state from the electrical level required by the driver.",
+  "lines": [
+    [
+      "int levelForLight(bool lightOn) { return activeLowDriver ? (lightOn ? LOW : HIGH) : (lightOn ? HIGH : LOW); }",
+      "Map the intended optical state to the GPIO level according to the configured active-low flag."
+    ],
+    [
+      "int lineOneLevel() { return levelForLight(true); }",
+      "A logical one requests light on."
+    ],
+    [
+      "int lineZeroLevel() { return levelForLight(false); }",
+      "A logical zero requests light off."
+    ],
+    [
+      "int idleLevel() { return levelForLight(idleOn); }",
+      "Idle uses the separate idleOn configuration."
+    ],
+    [
+      "void applyIdleLevel() { digitalWrite(TX_PIN, idleLevel()); }",
+      "Write the mapped idle level to the transmitter GPIO."
+    ]
+  ],
+  "concept": "An active-low driver reverses the GPIO mapping, not the meaning of the encoded symbol. Idle illumination is independently configured."
+});

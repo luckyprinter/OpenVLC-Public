@@ -45,6 +45,8 @@ try {
     }
     if (width <= 720 && !(await page.locator('.mobile-menu').isVisible())) failures.push(width + 'px mobile menu is not visible');
     if (width > 720 && !(await page.getByRole('button', { name: 'CODE STUDIO', exact: true }).isVisible())) failures.push(width + 'px desktop navigation is not visible');
+    const clippedHeader=await page.locator('.academy-header').evaluate(el=>[...el.querySelectorAll('a,button')].filter(node=>{const rect=node.getBoundingClientRect();return rect.width>0&&rect.height>0&&(rect.left<0||rect.right>innerWidth+1);}).map(node=>node.getAttribute('aria-label')||node.textContent));
+    if(clippedHeader.length) failures.push(width+'px header controls clipped: '+clippedHeader.join(', '));
     if(width<=720){
       const demo=await page.locator('.optical-intro').boundingBox();
       const links=await page.locator('.home-quick-links').boundingBox();
@@ -52,7 +54,14 @@ try {
     }
     await page.screenshot({ path: output + '/home-' + width + '.png', fullPage: true });
 
-    if (width <= 720) await page.locator('.mobile-menu').click();
+    if (width <= 720) {
+      await page.locator('.mobile-menu').focus();await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.textContent==='LEARNING PATHS');
+      await page.keyboard.press('Escape');
+      if(await page.locator('.mobile-menu').getAttribute('aria-expanded')!=='false')failures.push(width+'px Escape did not close navigation');
+      await page.waitForFunction(()=>document.activeElement?.classList.contains('mobile-menu'));
+      await page.locator('.mobile-menu').click();
+    }
     await page.getByRole('button', { name: 'SIGNAL JOURNEY', exact: true }).click();
     await page.waitForSelector('.stage-visual');
     if(!(await page.getByRole('button',{name:'MOTION REDUCED',exact:true}).isDisabled()) || await page.locator('.stage-visual').getAttribute('data-motion')!=='paused') failures.push(width+'px reduced motion was not respected');

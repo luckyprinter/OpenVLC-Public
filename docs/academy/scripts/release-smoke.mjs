@@ -76,6 +76,21 @@ try{
  await page.getByRole('button',{name:/Oversized fragment/}).click();await page.getByText('Discarding until newline',{exact:true}).waitFor();await page.getByRole('button',{name:/Recover at newline/}).click();await page.locator('.receiver-terminal').getByText('ACK',{exact:true}).waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=391);await page.screenshot({path:'artifacts/receiver-lab-390.png',fullPage:true});
  reports.push({check:'Receiver out-of-order assembly, conflicting duplicate and serial overflow recovery',result:'pass'});
+ await page.goto(base+'#hardware');
+ await page.getByRole('heading',{name:'From GPIO to light.'}).waitFor();
+ await page.getByLabel('Driver polarity').selectOption('active-low');
+ assert.match(await page.locator('.hardware-flow').innerText(),/LOW/);
+ await page.getByRole('button',{name:'Send 0',exact:true}).click();
+ assert.match(await page.locator('.hardware-flow').innerText(),/HIGH/);
+ await page.getByLabel('Output mode').selectOption('idle');
+ assert.match(await page.locator('.hardware-flow').innerText(),/LOW/);
+ await page.getByLabel('Sampling method').selectOption('fast');
+ await page.getByText(/Center sample only/).waitFor();
+ await page.getByRole('button',{name:'Reset hardware model'}).click();
+ assert.match(await page.locator('.hardware-flow').innerText(),/HIGH/);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=391);
+ await page.screenshot({path:'artifacts/hardware-390.png',fullPage:true});
+ reports.push({check:'Driver polarity, idle mapping and hardware sampling fallback',result:'pass'});
  await page.close();
 }finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile('artifacts/release-smoke.json',JSON.stringify(reports,null,2));}
 console.log(JSON.stringify(reports,null,2));

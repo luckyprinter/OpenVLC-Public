@@ -51,11 +51,14 @@ for(const engine of [chromium,firefox,webkit]){
   await go(page,'','.academy-reading-home');await overflow(page,scope,'home',width);
   await page.getByRole('button',{name:'Send 0',exact:true}).click();
   await page.getByText('LED off · symbol 0',{exact:true}).waitFor();
-  if(width<=720){await page.locator('.mobile-menu').click();await page.getByRole('button',{name:'SIGNAL JOURNEY',exact:true}).waitFor();await page.keyboard.press('Escape');}
+  if(width<=720){await page.locator('.mobile-menu').focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>document.activeElement?.textContent==='LEARNING PATHS');await page.getByRole('button',{name:'Hardware explorer',exact:true}).waitFor();await overflow(page,scope,'open navigation',width);await page.keyboard.press('Escape');assert.equal(await page.locator('.mobile-menu').getAttribute('aria-expanded'),'false');await page.waitForFunction(()=>document.activeElement?.classList.contains('mobile-menu'));}
   await screenshot(page,scope+'-home');
  });
  await test(page,scope,'Workshop corrupt and recover',async()=>{
   await go(page,'#workshop','.workshop-page');await page.getByRole('button',{name:'Use sample file'}).click();await page.getByRole('button',{name:'Prepare transmission'}).click();await page.getByRole('button',{name:'Start transmission'}).click();await page.getByText(/Incomplete — no verified file yet/).waitFor();await page.getByRole('button',{name:'Repeat full round'}).click();await page.getByRole('button',{name:'Inspect reference comparison'}).click();await page.getByText('Reconstructed bytes match the reference.',{exact:true}).waitFor();await overflow(page,scope,'workshop',width);await screenshot(page,scope+'-workshop');
+ });
+ await test(page,scope,'Hardware logic and polarity',async()=>{
+  await go(page,'#hardware','.hardware-page');await page.getByLabel('Driver polarity').selectOption('active-low');assert.match(await page.locator('.hardware-flow').innerText(),/LOW/);await page.getByRole('button',{name:'Send 0',exact:true}).click();assert.match(await page.locator('.hardware-flow').innerText(),/HIGH/);await page.getByLabel('Output mode').selectOption('idle');assert.match(await page.locator('.hardware-flow').innerText(),/LOW/);await page.getByLabel('Sampling method').selectOption('fast');await page.getByText(/Center sample only/).waitFor();await overflow(page,scope,'hardware',width);await screenshot(page,scope+'-hardware');
  });
  if(width===320||width===768){await page.close();continue;}
  await test(page,scope,'Binary upload and exact downloaded bytes',async()=>{
@@ -87,7 +90,7 @@ for(const engine of [chromium,firefox,webkit]){
    await go(page,'#code/current-batch-duplicate','.code-studio');await page.getByRole('heading',{name:'Handle duplicate and conflicting parts'}).waitFor();await page.locator('.editor-line').nth(1).click();assert.ok((await page.locator('.inline-line-note').innerText()).trim());await overflow(page,scope,'code',width);await screenshot(page,scope+'-code');
    await go(page,'#deepdive','.deep-dive-section');await page.locator('.deep-search input').fill('tx_app_state.py');await page.locator('.deep-file-list button[data-path="application-source/gui_dev_v3/tx_app_state.py"]').click();await page.locator('.deep-symbol-list button').filter({hasText:'start_transmission'}).click();await page.waitForFunction(()=>document.querySelector('.deep-source-head')?.innerText.includes('LINES LOADED'),undefined,{timeout:20000});assert.match(await page.locator('.deep-source-viewer pre').innerText(),/def start_transmission/);await overflow(page,scope,'deepdive',width);await screenshot(page,scope+'-deepdive');
   });
-  for(const [route,selector] of [['','.academy-reading-home'],['#workshop','.workshop-page'],['#receiver','.receiver-lab'],['#progress','.learning-dashboard'],['#atlas','.app-atlas-section']]){
+  for(const [route,selector] of [['','.academy-reading-home'],['#workshop','.workshop-page'],['#receiver','.receiver-lab'],['#progress','.learning-dashboard'],['#atlas','.app-atlas-section'],['#hardware','.hardware-page']]){
    await test(page,scope,'Hosted accessibility '+(route||'home'),async()=>{await go(page,route,selector);await scan(page,scope,route||'home');});
   }
  }

@@ -38,3 +38,7 @@ Added a search route over the learning catalog, annotated lessons, pinned file a
 ## Screenshot-driven UI and runtime tests
 
 Home learning cards and an interactive optical waveform have been refined based on prior captured screenshots. Mobile Atlas uses labeled native selectors rather than forcing a long screen-card list before the selected detail. CI now runs Chromium/Firefox/WebKit functional checks, a measured single-load performance lab, and an axe-core 4.10.3 WCAG A/AA scan; the axe report fails the job for critical/serious findings. Manual assistive technology tests and field Core Web Vitals are still required before final approval.
+
+### Accessibility findings and remediation
+
+The first axe run found serious contrast failures during opacity-based transitions in Signal Journey and Code Studio. Text now remains opaque, readable panels slide without fading, the continuous scene motion has an explicit pause control and reduced-motion preferences disable that motion. The scan covers each journey stage and all atlas categories as well as the main routes, with route-specific readiness assertions. Re-run the same gate before accepting the fix.

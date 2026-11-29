@@ -8,17 +8,37 @@ await mkdir('artifacts',{recursive:true});
 const server=await preview({preview:{host:'127.0.0.1',port:4174,strictPort:true}});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const result=[];
-const routes=['home','journey','atlas','foundations','lab','code','deepdive','practice','search','search/current'];
+const routes=[
+ ['home','.academy-reading-home'],['journey','.journey-section'],['atlas','.app-atlas-section'],
+ ['foundations','.foundation-lesson'],['lab','.transfer-lab'],['code','.code-studio'],['deepdive','.deep-dive-section'],
+ ['practice','.practice-page'],['search','.academy-search-page'],['search/current','.revision-counts']
+];
+async function scan(page,width,route){
+ await page.evaluate(()=>document.fonts.ready.then(()=>true));
+ const outcome=await page.evaluate(()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
+ result.push({width,route,passes:outcome.passes.length,violations:outcome.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+}
 try{
  for(const width of [390,1366]){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-  for(const route of routes){
+  await page.addInitScript({path:axePath});
+  for(const [route,selector] of routes){
    await page.goto('http://127.0.0.1:4174/#'+route,{waitUntil:'domcontentloaded'});
-   await page.locator('main section, main .reading-surface').first().waitFor();
-   await page.waitForFunction(()=>!document.querySelector('.deep-dive-loading'));
-   await page.addScriptTag({path:axePath});
-   const scan=await page.evaluate(()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
-   result.push({width,route,passes:scan.passes.length,violations:scan.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+   await page.locator(selector).waitFor();
+   if(route==='journey'){
+    await page.locator('.stage-visual[data-motion="paused"]').waitFor();
+    for(let index=0;index<8;index++){
+     await page.locator('.stage-rail button').nth(index).click();
+     await page.waitForFunction(i=>document.querySelector('.stage-visual-top')?.textContent.includes('STAGE '+String(i+1).padStart(2,'0')) ,index);
+     await scan(page,width,route+'/stage-'+(index+1));
+    }
+   }else if(route==='atlas'){
+    for(const name of ['TX APPLICATION','RX APPLICATION','SETTINGS','SIGNAL & DATA']){
+     const tab=page.getByRole('tab',{name,exact:true});
+     await tab.click();
+     await scan(page,width,route+'/'+name);
+    }
+   }else await scan(page,width,route);
   }
   await page.close();
  }

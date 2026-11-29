@@ -1,5 +1,4 @@
 import React, {useMemo,useState} from 'react';
-import {AnimatePresence,motion} from 'framer-motion';
 import {ArrowLeft,ArrowRight,ArrowUpRight,ChevronRight,FileCode2,Search,Sparkles} from 'lucide-react';
 import {codeLessons} from './lessonCatalog.js';
 const FW = '411f183a8592d8285118f613bb4909c5bbd9d3cc';
@@ -70,7 +69,7 @@ function SourceMap(){
  const visible=sourceFiles.filter(f=>f.group===group);
  return <section className="source-map-section"><div className="source-map-heading"><div><span className="eyebrow">EXPLORE THE REPOSITORY</span><h3>Know where each responsibility lives.</h3><p>These are the core firmware and desktop-application files from the same audited OpenVLC-Public main snapshot. Open any file at its immutable commit.</p></div><a href={REPO} target="_blank" rel="noreferrer">FULL REPOSITORY <ArrowUpRight size={14}/></a></div>
   <div className="source-map-tabs">{sourceGroups.map(g=><button key={g} className={group===g?'active':''} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g}</button>)}</div>
-  <div className="source-file-grid"><AnimatePresence mode="wait"><motion.div key={group} className="source-file-grid-inner" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.18}}>{visible.map(file=><a className="source-file-card" key={file.path} href={link(file.path,file.ref)} target="_blank" rel="noreferrer"><div><FileCode2 size={16}/><span>{file.group}</span><ArrowUpRight size={13}/></div><code>{file.name}</code><b>{file.role}</b><p>{file.desc}</p></a>)}</motion.div></AnimatePresence></div>
+  <div className="source-file-grid"><div key={group} className="source-file-grid-inner readable-reveal">{visible.map(file=><a className="source-file-card" key={file.path} href={link(file.path,file.ref)} target="_blank" rel="noreferrer"><div><FileCode2 size={16}/><span>{file.group}</span><ArrowUpRight size={13}/></div><code>{file.name}</code><b>{file.role}</b><p>{file.desc}</p></a>)}</div></div>
   <div className="call-sequence"><div className="eyebrow">HOW THE RESPONSIBILITIES CONNECT</div><div className="call-sequence-row"><span>TX desktop app</span><ChevronRight/><span>Physical TX backend</span><ChevronRight/><span>USB serial controller</span><ChevronRight/><span>TX firmware</span></div><div className="call-sequence-row optical"><span>Frame builder</span><ChevronRight/><span>4B5B encoder</span><ChevronRight/><span>GPIO symbol output</span><ChevronRight/><span>LED driver + light</span></div><div className="call-sequence-row receive"><span>Photodiode + comparator</span><ChevronRight/><span>RX firmware decoder</span><ChevronRight/><span>Physical RX backend</span><ChevronRight/><span>RX desktop app</span></div><p>This is the system responsibility flow. The detailed lessons will progressively document exact direct function-call edges, arguments, return values, and state changes.</p></div>
  </section>
 }

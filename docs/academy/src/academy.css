@@ -466,3 +466,17 @@
  .atlas-screen-grid,.atlas-data-grid,.atlas-setting-list{display:none}
  .atlas-settings-sidebar{display:grid;gap:.6rem}
 }
+
+/* Keep instructional text opaque throughout transitions; motion is optional. */
+.readable-reveal{animation:academy-readable-reveal .18s ease-out both}
+@keyframes academy-readable-reveal{from{transform:translateY(5px)}to{transform:translateY(0)}}
+.stage-visual[data-motion="paused"] *{animation-play-state:paused!important}
+.academy-shell :is(.trace-source-actions a,.trace-source-actions button){font-size:.75rem;min-height:44px;white-space:normal}
+.academy-shell :is(.trace-source b,.source-file-card>b){font-size:.875rem}
+.academy-shell :is(.trace-source code,.source-file-card>div span){font-size:.75rem}
+.academy-shell .source-file-card>p{font-size:.875rem}
+.academy-shell .stage-scene :is(.file-sheet b,.scene-chip b){font-size:.75rem}
+.academy-shell .stage-scene :is(.file-sheet small,.scene-chip small){font-size:.625rem;text-align:center}
+.academy-shell .scene-motion-toggle{background:var(--panel);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.readable-reveal{animation:none}}
+@media(max-width:720px){.academy-shell .stage-scene :is(.file-sheet,.scene-chip){padding:4px;min-width:0}.academy-shell .stage-actions button{flex:1 1 42%}}

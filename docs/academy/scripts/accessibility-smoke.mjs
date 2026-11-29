@@ -29,7 +29,7 @@ try{
     await page.locator('.stage-visual[data-motion="paused"]').waitFor();
     for(let index=0;index<8;index++){
      await page.locator('.stage-rail button').nth(index).click();
-     await page.waitForFunction(i=>document.querySelector('.stage-visual-top')?.textContent.includes('STAGE '+String(i+1).padStart(2,'0')) ,index);
+     await page.waitForFunction(i=>{const ids=['file','usb','frame','coding','light','detect','decode','verify'];return document.querySelector('.stage-scene')?.dataset.stage===ids[i];},index);
      await scan(page,width,route+'/stage-'+(index+1));
     }
    }else if(route==='atlas'){

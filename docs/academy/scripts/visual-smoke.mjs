@@ -50,9 +50,7 @@ try {
     if (width <= 720) await page.locator('.mobile-menu').click();
     await page.getByRole('button', { name: 'SIGNAL JOURNEY', exact: true }).click();
     await page.waitForSelector('.stage-visual');
-    await page.getByRole('button',{name:'PAUSE SCENE',exact:true}).click();
-    if(await page.locator('.stage-visual').getAttribute('data-motion')!=='paused') failures.push(width+'px scene pause failed');
-    await page.getByRole('button',{name:'RESUME SCENE',exact:true}).click();
+    if(!(await page.getByRole('button',{name:'MOTION REDUCED',exact:true}).isDisabled()) || await page.locator('.stage-visual').getAttribute('data-motion')!=='paused') failures.push(width+'px reduced motion was not respected');
     if (await page.locator('.stage-rail button').count() !== 8) failures.push(width + 'px signal journey does not expose all eight stages');
     if (await page.locator('.trace-tabs button').count() !== 5) failures.push(width + 'px end-to-end trace does not expose all five implementation layers');
     await page.locator('.stage-rail button').nth(7).click();
@@ -230,6 +228,13 @@ try {
     }
     await page.close();
   }
+  const motionPage=await browser.newPage({viewport:{width:1366,height:900},reducedMotion:'no-preference'});
+  await motionPage.goto(baseUrl+'#journey',{waitUntil:'domcontentloaded'});
+  await motionPage.getByRole('button',{name:'PAUSE SCENE',exact:true}).click();
+  if(await motionPage.locator('.stage-visual').getAttribute('data-motion')!=='paused') failures.push('scene pause failed');
+  await motionPage.getByRole('button',{name:'RESUME SCENE',exact:true}).click();
+  if(await motionPage.locator('.stage-visual').getAttribute('data-motion')!=='running') failures.push('scene resume failed');
+  await motionPage.close();
 } finally {
   await browser.close();
   if (server) await new Promise(resolve => server.httpServer.close(resolve));

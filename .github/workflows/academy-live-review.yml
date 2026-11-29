@@ -1,0 +1,39 @@
+name: Academy live browser review
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/academy-live-review.yml'
+      - '.github/scripts/academy-live-review.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: docs/academy
+    env:
+      ACADEMY_LIVE_URL: https://openvlc-academy-review.vercel.app/
+      ACADEMY_EXPECTED_COMMIT: ccb1545a951e7472ea4eaf5d131018dcbabdbcf3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: docs/academy/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install pinned axe engine
+        run: npm install --prefix "$RUNNER_TEMP/live-axe" --ignore-scripts --no-audit --no-fund --no-package-lock axe-core@4.10.3
+      - name: Run actual hosted review in Playwright
+        run: ACADEMY_AXE_SCRIPT="$RUNNER_TEMP/live-axe/node_modules/axe-core/axe.min.js" node ../../.github/scripts/academy-live-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: academy-live-browser-evidence
+          path: docs/academy/live-evidence/
+          if-no-files-found: error

@@ -9,7 +9,7 @@ const server=await preview({preview:{host:'127.0.0.1',port:4174,strictPort:true}
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const result=[];
 const routes=[
- ['home','.academy-reading-home'],['journey','.journey-section'],['atlas','.app-atlas-section'],
+ ['home','.academy-reading-home'],['progress','.learning-dashboard'],['path/start/0','.focused-lesson'],['journey','.journey-section'],['atlas','.app-atlas-section'],
  ['foundations','.foundation-lesson'],['lab','.transfer-lab'],['code','.code-studio'],['deepdive','.deep-dive-section'],
  ['practice','.practice-page'],['workshop','.workshop-page'],['search','.academy-search-page'],['search/current','.revision-counts']
 ];

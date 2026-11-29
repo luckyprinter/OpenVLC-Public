@@ -489,3 +489,5 @@
 .academy-footer .footer-links{flex-wrap:wrap;gap:.5rem 1.25rem;align-items:flex-start}
 .academy-footer .footer-links a{min-height:44px;min-width:44px;padding:.35rem .2rem;font-size:.75rem;line-height:1.4;letter-spacing:0}
 .academy-footer .footer-bottom a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+
+.path-detail-hero h1{font:650 clamp(2rem,5vw,3.75rem)/1.12 var(--display);margin:.65rem 0;letter-spacing:-.035em;color:var(--ink)}.focused-lesson h2{font:650 clamp(1.45rem,3vw,2rem)/1.2 var(--display);margin:1rem 0;color:var(--ink)}.path-dashboard-link{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;margin:.45rem 0;color:var(--amber);font-weight:600;text-decoration:underline}.path-detail-hero .learning-meter{margin:1rem 0 .65rem;max-width:600px}.path-detail-list button{min-height:44px}.academy-shell .focused-actions button:disabled{opacity:1;color:var(--dim);border-style:dashed;background:var(--panel3)}

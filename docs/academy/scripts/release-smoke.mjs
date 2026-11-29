@@ -48,6 +48,24 @@ try{
  await page.getByRole('heading',{name:'Source file not found'}).waitFor();
  assert.deepEqual(errors,[]);
  reports.push({check:'Unknown source route fails gracefully',result:'pass'});
+ await page.goto(base+'#progress');
+ await page.getByRole('heading',{name:'Learn with a purpose.'}).waitFor();
+ await page.getByRole('link',{name:'Continue learning',exact:true}).click();
+ await page.getByRole('button',{name:'MARK LESSON COMPLETE'}).click();
+ await page.getByRole('button',{name:'NEXT',exact:true}).focus();await page.keyboard.press('Enter');
+ assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'H2');
+ assert.ok(page.url().endsWith('#path/start/1'));
+ await page.getByRole('link',{name:'My learning dashboard'}).click();
+ await page.getByRole('progressbar',{name:'Learning progress',exact:true}).waitFor();
+ assert.equal(await page.getByRole('progressbar',{name:'Learning progress',exact:true}).getAttribute('aria-valuenow'),'1');
+ await page.reload();await page.getByRole('heading',{name:'Learn with a purpose.'}).waitFor();
+ assert.equal(await page.getByRole('progressbar',{name:'Learning progress',exact:true}).getAttribute('aria-valuenow'),'1');
+ await page.screenshot({path:'artifacts/learning-dashboard-390.png',fullPage:true});
+ await page.getByRole('button',{name:'Clear learning progress'}).click();await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ assert.equal(await page.getByRole('progressbar',{name:'Learning progress',exact:true}).getAttribute('aria-valuenow'),'1');
+ await page.getByRole('button',{name:'Clear learning progress'}).click();await page.getByRole('button',{name:'Confirm clear progress'}).click();
+ assert.equal(await page.getByRole('progressbar',{name:'Learning progress',exact:true}).getAttribute('aria-valuenow'),'0');
+ reports.push({check:'Keyboard lesson navigation, resume, reload and explicit local reset',result:'pass'});
  await page.close();
 }finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile('artifacts/release-smoke.json',JSON.stringify(reports,null,2));}
 console.log(JSON.stringify(reports,null,2));

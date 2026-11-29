@@ -12,6 +12,9 @@ import Foundations, { OpticalIntro } from './Foundations.jsx';
 import {AccessibleTabs} from './AccessibleTabs.jsx';
 import {stages,paths,appScreens,settingCatalog,dataTopics,topicNotes} from './learningCatalog.js';
 import {ErrorBoundary} from './ErrorBoundary.jsx';
+import {ResumeCard,ProgressMeter} from './LearningDashboard.jsx';
+import {readProgress,writeProgress,validLessonIndex} from './progressModel.js';
+const LearningDashboard = React.lazy(() => import('./LearningDashboard.jsx'));
 const CurrentSource = React.lazy(() => import('./CurrentSource.jsx'));
 const Workshop = React.lazy(() => import('./Workshop.jsx'));
 const SearchPage = React.lazy(() => import('./SearchPage.jsx'));
@@ -179,30 +182,24 @@ function AppAtlas({onOpenCode,initialItem}) {
  </div></section>
 }
 
-function PathCards({onOpen}){return <section className="paths-section" id="learn"><div className="section-kicker">YOUR LEARNING ROUTE <span>01—06</span></div><div className="section-title-row"><div><p className="eyebrow">BUILT FOR CURIOUS BEGINNERS</p><h2>Learn it in layers.<br/><i>Build real understanding.</i></h2></div><p className="section-intro">Short lessons, clear prerequisites, interactive models, and practical checks. Take your time—each path prepares you for the next.</p></div><div className="path-grid">{paths.map((p,i)=><motion.button key={p.id} className={'path-card path-'+p.id} onClick={()=>onOpen(p.id)} whileHover={{y:-6}} whileTap={{scale:.99}}><div className="path-card-top"><span>{p.number} / 06</span><span>{p.duration}</span></div><div className="path-icon">{[<Lightbulb/>,<CircuitBoard/>,<Radio/>,<Cpu/>,<Code2/>,<ShieldCheck/>][i]}</div><h3>{p.title}</h3><p>{p.desc}</p><div className="path-card-bottom"><span>{p.items.length} LESSONS</span><ArrowUpRight size={18}/></div></motion.button>)}</div></section>}
+function PathCards({onOpen}){return <section className="paths-section" id="learn"><a className="path-dashboard-link" href="#progress">My learning dashboard <ArrowRight size={15} aria-hidden="true"/></a><div className="section-kicker">YOUR LEARNING ROUTE <span>01—06</span></div><div className="section-title-row"><div><p className="eyebrow">BUILT FOR CURIOUS BEGINNERS</p><h2>Learn it in layers.<br/><i>Build real understanding.</i></h2></div><p className="section-intro">Short lessons, clear prerequisites, interactive models, and practical checks. Take your time—each path prepares you for the next.</p></div><div className="path-grid">{paths.map((p,i)=><motion.button key={p.id} className={'path-card path-'+p.id} onClick={()=>onOpen(p.id)} whileHover={{y:-6}} whileTap={{scale:.99}}><div className="path-card-top"><span>{p.number} / 06</span><span>{p.duration}</span></div><div className="path-icon">{[<Lightbulb/>,<CircuitBoard/>,<Radio/>,<Cpu/>,<Code2/>,<ShieldCheck/>][i]}</div><h3>{p.title}</h3><p>{p.desc}</p><div className="path-card-bottom"><span>{p.items.length} LESSONS</span><ArrowUpRight size={18}/></div></motion.button>)}</div></section>}
 
-function readProgress(id, count){
- try {
-  const stored=JSON.parse(localStorage.getItem('openvlc-progress-'+id) ?? '[]');
-  return Array.isArray(stored) ? [...new Set(stored.filter(i=>Number.isInteger(i)&&i>=0&&i<count))] : [];
- } catch { return []; }
-}
-
-function PathDetail({id,onBack}){
+function PathDetail({id,onBack,initialLesson}){
  const path=paths.find(x=>x.id===id)||paths[0];
  const topics=topicNotes[id]||topicNotes.start;
- const [active,setActive]=useState(0);
  const [done,setDone]=useState(()=>readProgress(id,topics.length));
- React.useEffect(()=>{
-  try { localStorage.setItem('openvlc-progress-'+id,JSON.stringify(done)); } catch {}
- },[id,done]);
+ const [active,setActive]=useState(()=>initialLesson??Array.from({length:topics.length},(_,i)=>i).find(i=>!done.includes(i))??0);
+ const heading=React.useRef(null);
+ const [saved,setSaved]=useState(true);
+ const chooseLesson=index=>{setActive(index);window.history.replaceState(null,'','#path/'+id+'/'+index);requestAnimationFrame(()=>heading.current?.focus());};
+ React.useEffect(()=>{setSaved(writeProgress(id,topics.length,done));},[id,done,topics.length]);
  const topic=topics[active];
  return <section className="path-detail">
   <button className="back-link" onClick={onBack}><ArrowLeft size={15}/> ALL LEARNING PATHS</button>
-  <div className="path-detail-hero"><span className="eyebrow">LEARNING PATH {path.number} · {path.duration}</span><h2>{path.title}</h2><p>{path.desc}</p><div className="path-progress"><span style={{width:(done.length/topics.length*100)+'%'}}/></div><small>{done.length} OF {topics.length} LESSONS COMPLETED</small></div>
+  <div className="path-detail-hero"><span className="eyebrow">LEARNING PATH {path.number} · {path.duration}</span><h1>{path.title}</h1><p>{path.desc}</p><ProgressMeter completed={done.length} total={topics.length}/><small role="status">{done.length} OF {topics.length} LESSONS COMPLETED{!saved?' · Progress is not saved on this device':''}</small><a className="path-dashboard-link" href="#progress">My learning dashboard <ArrowRight size={15} aria-hidden="true"/></a></div>
   <div className="path-learning-layout">
-   <aside className="path-detail-list">{path.items.map((item,i)=><button key={item} onClick={()=>setActive(i)} className={active===i?'selected':''}><span>{done.includes(i)?<Check size={15}/>:String(i+1).padStart(2,'0')}</span><b>{item}</b><ChevronRight size={15}/></button>)}</aside>
-   <article className="focused-lesson"><div className="eyebrow">LESSON {String(active+1).padStart(2,'0')} / {String(topics.length).padStart(2,'0')}</div><h3>{topic.title}</h3><p>{topic.body}</p><div className="lesson-focus"><Lightbulb size={17}/><div><b>WHAT TO REMEMBER</b><p>{topic.focus}</p></div></div><div className="lesson-try"><span>TRY IT YOURSELF</span><p>{topic.try}</p></div><div className="focused-actions"><button onClick={()=>setActive(v=>Math.max(0,v-1))} disabled={active===0}><ArrowLeft size={14}/> PREVIOUS</button><button className="mark-done" onClick={()=>setDone(v=>v.includes(active)?v.filter(x=>x!==active):[...v,active])}>{done.includes(active)?'MARK AS UNFINISHED':'MARK LESSON COMPLETE'} <Check size={14}/></button><button onClick={()=>setActive(v=>Math.min(topics.length-1,v+1))} disabled={active===topics.length-1}>NEXT <ArrowRight size={14}/></button></div></article>
+   <aside className="path-detail-list">{path.items.map((item,i)=><button key={item} onClick={()=>chooseLesson(i)} aria-current={active===i?'step':undefined} className={active===i?'selected':''}><span>{done.includes(i)?<Check size={15}/>:String(i+1).padStart(2,'0')}</span><b>{item}</b><ChevronRight size={15}/></button>)}</aside>
+   <article className="focused-lesson"><div className="eyebrow">LESSON {String(active+1).padStart(2,'0')} / {String(topics.length).padStart(2,'0')}</div><h2 ref={heading} tabIndex={-1}>{topic.title}</h2><p>{topic.body}</p><div className="lesson-focus"><Lightbulb size={17}/><div><b>WHAT TO REMEMBER</b><p>{topic.focus}</p></div></div><div className="lesson-try"><span>TRY IT YOURSELF</span><p>{topic.try}</p></div><div className="focused-actions"><button onClick={()=>chooseLesson(Math.max(0,active-1))} disabled={active===0}><ArrowLeft size={14}/> PREVIOUS</button><button className="mark-done" aria-pressed={done.includes(active)} onClick={()=>setDone(v=>v.includes(active)?v.filter(x=>x!==active):[...v,active])}>{done.includes(active)?'MARK AS UNFINISHED':'MARK LESSON COMPLETE'} <Check size={14}/></button><button onClick={()=>chooseLesson(Math.min(topics.length-1,active+1))} disabled={active===topics.length-1}>NEXT <ArrowRight size={14}/></button></div></article>
   </div>
  </section>
 }
@@ -263,6 +260,7 @@ function HomePage({navigate}){
    </div>
    <OpticalIntro/>
   </section>
+  <ResumeCard/>
   <section className="reading-links" aria-label="Explore the Academy"><div className="reading-links-heading"><p className="reading-kicker">CHOOSE HOW DEEP TO GO</p><h2>One prototype. Four ways to learn.</h2><p>Start with the visual explanation, then move into the application, signal path and verified code.</p></div>
    <button onClick={()=>navigate('paths')}><Lightbulb aria-hidden="true"/><small>01 · EXPLORER</small><b>Learning paths</b><span>Explore the hardware, protocol, and software in depth.</span></button>
    <button onClick={()=>navigate('atlas')}><CircuitBoard aria-hidden="true"/><small>02 · OPERATOR</small><b>Application Atlas</b><span>Explore TX and RX screens, settings, graphs and files.</span></button>
@@ -282,21 +280,22 @@ const navigation = [
 ];
 
 function readRoute(){
- const [page,selection]=window.location.hash.slice(1).split('/');
- if(page==='foundations'||page==='workshop') return {view:page};
+ const [page,selection,lesson]=window.location.hash.slice(1).split('/');
+ if(page==='foundations'||page==='workshop'||page==='progress') return {view:page};
  if(['journey','atlas','search','deepdive','source'].includes(page)) {
   let decoded;try{decoded=selection?decodeURIComponent(selection):undefined;}catch{decoded=undefined;}
   return {view:page,selection:decoded};
  }
  if(page==='lab') return {view:page,selection:selection==='guided'?'guided':undefined};
- if(page==='path') return {view:page,selection:paths.some(p=>p.id===selection)?selection:'start'};
+ if(page==='path'){const id=paths.some(p=>p.id===selection)?selection:'start';return {view:page,selection:id,lessonIndex:validLessonIndex(lesson,topicNotes[id].length)};}
  if(page==='code') return {view:page,selection:selection||'tx-encode'};
  return {view:navigation.some(([id])=>id===page)?page:'home'};
 }
 
 export default function Academy(){
  const [route,setRoute]=useState(readRoute);
- const {view,selection}=route;
+ const {view,selection,lessonIndex}=route;
+ React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',code:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
  const [menu,setMenu]=useState(false);
  const reduceMotion=useReducedMotion();
  const main=React.useRef(null);
@@ -327,14 +326,14 @@ export default function Academy(){
    <Brand/>
    <nav id="academy-nav" aria-label="Academy" className={menu?'open':''}>
     {navigation.map(([id,label])=>{
-     const active=view===id||(id==='paths'&&(view==='path'||view==='foundations'));
+     const active=view===id||(id==='paths'&&(view==='path'||view==='foundations'||view==='progress'));
      return <button key={id} className={active?'active':''} aria-current={active?'page':undefined} onClick={()=>navigate(id)}>{label}</button>;
     })}
    </nav>
    <button className="academy-search-trigger" aria-label="Search Academy" title="Search Academy" onClick={()=>navigate('search')}><Search size={20} aria-hidden="true"/></button>
    <button className="mobile-menu" onClick={()=>setMenu(v=>!v)} aria-label="Toggle navigation" aria-controls="academy-nav" aria-expanded={menu}>{menu?<X/>:<Menu/>}</button>
   </header>
-  <main ref={main} tabIndex={-1} className="academy-main"><AnimatePresence mode="wait" initial={false}><motion.div key={view+':'+(selection||'')} className="academy-page-transition" initial={reduceMotion?false:{y:10}} animate={{y:0}} exit={{y:reduceMotion?0:-8}} transition={{duration:reduceMotion?0:.2,ease:'easeOut'}}>
+  <main ref={main} tabIndex={-1} className="academy-main"><AnimatePresence mode="wait" initial={false}><motion.div key={view+':'+(selection||'')+':'+(lessonIndex??'')} className="academy-page-transition" initial={reduceMotion?false:{y:10}} animate={{y:0}} exit={{y:reduceMotion?0:-8}} transition={{duration:reduceMotion?0:.2,ease:'easeOut'}}>
    <ErrorBoundary key={view+':'+(selection||'')}>{view==='home'&&<HomePage navigate={navigate}/>}
    {view==='foundations'&&<Foundations navigate={navigate} onOpenCode={openCode}/>}
    {view==='journey'&&<SignalJourney onOpenCode={openCode} initialStage={selection}/>}
@@ -347,8 +346,9 @@ export default function Academy(){
    {view==='source'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading source reader…</p>}><CurrentSource path={selection}/></React.Suspense>}
    {view==='workshop'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading operator workshop…</p>}><Workshop/></React.Suspense>}
    {view==='practice'&&<PracticePage openPath={openPath} onOpenCode={openCode}/>}
-   {view==='path'&&<PathDetail key={selection} id={selection} onBack={backToPaths}/>}
+   {view==='progress'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading learning dashboard…</p>}><LearningDashboard/></React.Suspense>}
+   {view==='path'&&<PathDetail key={selection+':'+(lessonIndex??'')} id={selection} initialLesson={lessonIndex} onBack={backToPaths}/>}
   </ErrorBoundary></motion.div></AnimatePresence></main>
-  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><a href="./guide/">STATIC LEARNING GUIDE</a><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
+  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><a href="#progress">MY LEARNING</a><a href="./guide/">STATIC LEARNING GUIDE</a><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
  </div>
 }

@@ -11,6 +11,8 @@ const base='https://github.com/luckyprinter/OpenVLC-Public/blob/';
 const route=(page,id)=>'#'+page+'/'+encodeURIComponent(id);
 const rows=[
  ...paths.map(item=>({scope:'learn',title:item.title,description:item.desc,keywords:item.items.join(' '),href:route('path',item.id),label:'Learning path'})),
+ ...paths.flatMap(item=>item.items.map((title,index)=>({scope:'learn',title,description:item.title,keywords:item.desc,href:'#path/'+item.id+'/'+index,label:'Individual lesson'}))),
+ {scope:'learn',title:'My learning dashboard',description:'Resume unfinished lessons and manage device-local progress.',keywords:'progress completion curriculum study',href:'#progress',label:'Learning dashboard'},
  ...stages.map(item=>({scope:'learn',title:item.label,description:item.copy,keywords:item.title+' '+item.signal+' '+item.detail,href:route('journey',item.id),label:'Signal journey'})),
  ...Object.entries(appScreens).flatMap(([role,items])=>items.map(item=>({scope:'learn',title:role.toUpperCase()+' '+item.name,description:item.summary,keywords:item.body+' '+item.actions.join(' '),href:route('atlas',item.id),label:'Application atlas'}))),
  ...Object.entries(settingCatalog).flatMap(([role,items])=>items.map(item=>({scope:'learn',title:role.toUpperCase()+' '+item.name,description:item.effect,keywords:item.key+' '+item.caution,href:route('atlas',item.id),label:'Settings reference'}))),

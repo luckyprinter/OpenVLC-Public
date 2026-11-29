@@ -296,7 +296,7 @@ function readRoute(){
 export default function Academy(){
  const [route,setRoute]=useState(readRoute);
  const {view,selection,lessonIndex}=route;
- React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',code:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',receiver:'Receiver engineering lab',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
+ React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',['code']:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',receiver:'Receiver engineering lab',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
  const [menu,setMenu]=useState(false);
  const reduceMotion=useReducedMotion();
  const main=React.useRef(null);

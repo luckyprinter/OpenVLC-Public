@@ -26,3 +26,7 @@ These definitions guide implementation; they are not evidence of independently e
 - Preserve beginner route and simulation/measurement distinction.
 
 Status: NEEDS WORK until evidence supports release. Do not claim a score or successful build from the existence of tests.
+
+## Installed Agency Agents
+
+Twelve original Agency definitions are included under the repository-root `.opencode/agents/` directory, converted using the upstream OpenCode format. Invoke the actual subagents in OpenCode for independent follow-up review. This change adds a CI gzip budget, runtime dependency audit and a source-drift/build-commit artifact; these gates must run before release.

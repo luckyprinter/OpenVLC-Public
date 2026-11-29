@@ -40,6 +40,16 @@ jobs:
       - run: npm test
       - run: npm run test:source -- ../..
       - run: npm run build
+      - run: npm run test:budget
+      - name: Record production dependency audit
+        run: |
+          mkdir -p artifacts
+          npm audit --omit=dev --audit-level=high --json > artifacts/npm-audit-runtime.json
+      - name: Record source revision and teaching snapshot
+        run: |
+          mkdir -p artifacts
+          git rev-parse HEAD > artifacts/build-commit.txt
+          git diff --name-status 411f183a8592d8285118f613bb4909c5bbd9d3cc HEAD -- ../../application-source ../../firmware > artifacts/source-drift.txt
       - run: npx playwright install --with-deps chromium
       - run: npm run test:visual
       - uses: actions/upload-artifact@v4

@@ -14,13 +14,14 @@ const routes=[
  ['practice','.practice-page'],['workshop','.workshop-page'],['receiver','.receiver-lab'],['hardware','.hardware-page'],['search','.academy-search-page'],['search/current','.revision-counts']
 ];
 async function scan(page,width,route){
+ const appearance=await page.locator('html').getAttribute('data-appearance');
  await page.evaluate(()=>document.fonts.ready.then(()=>true));
  const outcome=await page.evaluate(()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
- result.push({width,route,passes:outcome.passes.length,violations:outcome.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+ result.push({width,route,appearance,passes:outcome.passes.length,violations:outcome.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
 }
 try{
- for(const width of [390,1366]){
-  const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+ for(const colorScheme of ['light','dark'])for(const width of [390,1366]){
+  const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme});
   await page.addInitScript({path:axePath});
   for(const [route,selector] of routes){
    await page.goto('http://127.0.0.1:4174/#'+route,{waitUntil:'domcontentloaded'});
@@ -60,6 +61,6 @@ try{
  await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));
  await writeFile('artifacts/accessibility.json',JSON.stringify(result,null,2));
 }
-const violations=result.flatMap(r=>r.violations.map(v=>({...v,route:r.route,width:r.width})));
-console.log(JSON.stringify({pages:result.length,violations:violations.map(v=>({route:v.route,width:v.width,id:v.id,impact:v.impact,nodes:v.nodes.length}))},null,2));
+const violations=result.flatMap(r=>r.violations.map(v=>({...v,route:r.route,width:r.width,appearance:r.appearance})));
+console.log(JSON.stringify({pages:result.length,violations:violations.map(v=>({route:v.route,width:v.width,appearance:v.appearance,id:v.id,impact:v.impact,nodes:v.nodes.length}))},null,2));
 if(violations.some(v=>v.impact==='critical'||v.impact==='serious'))process.exitCode=1;

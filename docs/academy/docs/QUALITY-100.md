@@ -20,3 +20,7 @@ The prior hosted run passed 58 checks but identified clipped mobile tabs and 30 
 ## Narrow viewport and hardware review
 
 The strict hosted d77f9cc run passed 56/58 checks with zero console/network errors; both failures were the same three-pixel overflow of the menu button at 320 px. The header now reserves explicit fixed search/menu tracks and a flexible wordmark track, and keyboard focus enters and leaves the mobile menu deliberately. The hardware explorer separates configured firmware defaults from the prototype's active-low driver, demonstrates independent idle mapping, normalized optical/threshold behavior and the actual single/majority sampling branch. The model is not a calibrated circuit simulation.
+
+## Appearance and compact navigation
+
+Use system/light/dark appearance with scoped local persistence and live system preference changes. Apply tokens consistently to status backgrounds and syntax highlighting. The no-JavaScript guide follows the system preference. The hardware page uses a native component picker on narrow viewports. CI scans both color schemes, with actual hosted persistence checks. Automated scans are not proof of complete WCAG conformance.

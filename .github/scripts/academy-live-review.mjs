@@ -60,6 +60,9 @@ for(const engine of [chromium,firefox,webkit]){
  await test(page,scope,'Hardware logic and polarity',async()=>{
   await go(page,'#hardware','.hardware-page');await page.getByLabel('Driver polarity').selectOption('active-low');assert.match(await page.locator('.hardware-flow').innerText(),/LOW/);await page.getByRole('button',{name:'Send 0',exact:true}).click();assert.match(await page.locator('.hardware-flow').innerText(),/HIGH/);await page.getByLabel('Output mode').selectOption('idle');assert.match(await page.locator('.hardware-flow').innerText(),/LOW/);await page.getByLabel('Sampling method').selectOption('fast');await page.getByText(/Center sample only/).waitFor();await overflow(page,scope,'hardware',width);await screenshot(page,scope+'-hardware');
  });
+ await test(page,scope,'Appearance persistence and system preference',async()=>{
+  const preference=page.locator('footer').getByLabel('Appearance');await preference.selectOption('dark');await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await overflow(page,scope,'hardware dark',width);await screenshot(page,scope+'-hardware-dark');await preference.selectOption('system');await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.appearance==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await page.emulateMedia({colorScheme:'light'});
+ });
  if(width===320||width===768){await page.close();continue;}
  await test(page,scope,'Binary upload and exact downloaded bytes',async()=>{
   await go(page,'#lab','.transfer-lab');const bytes=Buffer.from(Array.from({length:1027},(_,i)=>(i*31)%256));

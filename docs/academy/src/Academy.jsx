@@ -11,6 +11,7 @@ import './reference-navigation.css';
 import Foundations, { OpticalIntro } from './Foundations.jsx';
 import {AccessibleTabs} from './AccessibleTabs.jsx';
 import {stages,paths,appScreens,settingCatalog,dataTopics,topicNotes} from './learningCatalog.js';
+import {AppearanceControl,useAppearance} from './AppearanceControl.jsx';
 import {ErrorBoundary} from './ErrorBoundary.jsx';
 import {ResumeCard,ProgressMeter} from './LearningDashboard.jsx';
 import {readProgress,writeProgress,validLessonIndex} from './progressModel.js';
@@ -301,6 +302,7 @@ function readRoute(){
 
 export default function Academy(){
  const [route,setRoute]=useState(readRoute);
+ const appearance=useAppearance();
  const {view,selection,lessonIndex}=route;
  React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',['code']:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',receiver:'Receiver engineering lab',hardware:'Hardware explorer',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
  const [menu,setMenu]=useState(false);
@@ -341,7 +343,7 @@ export default function Academy(){
      const active=view===id||(id==='paths'&&(view==='path'||view==='foundations'||view==='progress'));
      return <button key={id} className={active?'active':''} aria-current={active?'page':undefined} onClick={()=>navigate(id)}>{label}</button>;
     })}
-    <div className="mobile-extra-links" aria-label="More learning tools"><span>HANDS-ON &amp; PERSONAL</span>{[['hardware','Hardware explorer'],['workshop','Operator workshop'],['receiver','Receiver lab'],['progress','My learning']].map(([id,label])=><button key={id} aria-current={view===id?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}</div>
+    <div className="mobile-extra-links" aria-label="More learning tools"><span>HANDS-ON &amp; PERSONAL</span>{[['hardware','Hardware explorer'],['workshop','Operator workshop'],['receiver','Receiver lab'],['progress','My learning']].map(([id,label])=><button key={id} aria-current={view===id?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}<AppearanceControl appearance={appearance}/></div>
    </nav>
    <button className="academy-search-trigger" aria-label="Search Academy" title="Search Academy" onClick={()=>navigate('search')}><Search size={20} aria-hidden="true"/></button>
    <button ref={menuButton} className="mobile-menu" onClick={toggleMenu} aria-label="Toggle navigation" aria-controls="academy-nav" aria-expanded={menu}>{menu?<X/>:<Menu/>}</button>
@@ -364,6 +366,6 @@ export default function Academy(){
    {view==='progress'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading learning dashboard…</p>}><LearningDashboard/></React.Suspense>}
    {view==='path'&&<PathDetail key={selection+':'+(lessonIndex??'')} id={selection} initialLesson={lessonIndex} onBack={backToPaths}/>}
   </ErrorBoundary></motion.div></AnimatePresence></main>
-  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><a href="./review/">BUILD &amp; REVIEW</a><a href="#progress">MY LEARNING</a><a href="./guide/">STATIC LEARNING GUIDE</a><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
+  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><AppearanceControl appearance={appearance}/><a href="./review/">BUILD &amp; REVIEW</a><a href="#progress">MY LEARNING</a><a href="./guide/">STATIC LEARNING GUIDE</a><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
  </div>
 }

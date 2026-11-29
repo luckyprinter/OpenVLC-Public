@@ -91,6 +91,11 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=391);
  await page.screenshot({path:'artifacts/hardware-390.png',fullPage:true});
  reports.push({check:'Driver polarity, idle mapping and hardware sampling fallback',result:'pass'});
+ await page.getByLabel('Explore a component').selectOption('5');await page.getByRole('heading',{name:'LM393 comparator',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Next component',exact:true}).click();await page.getByRole('heading',{name:'ESP32 RX · GPIO5',exact:true}).waitFor();
+ const preference=page.locator('footer').getByLabel('Appearance');await preference.selectOption('dark');await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');
+ await page.screenshot({path:'artifacts/hardware-dark-390.png',fullPage:true});await preference.selectOption('system');await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.appearance==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await page.emulateMedia({colorScheme:'light'});
+ reports.push({check:'Compact hardware selector and persisted/system appearance',result:'pass'});
  await page.close();
 }finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile('artifacts/release-smoke.json',JSON.stringify(reports,null,2));}
 console.log(JSON.stringify(reports,null,2));

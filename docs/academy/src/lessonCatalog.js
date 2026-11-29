@@ -421,3 +421,288 @@ codeLessons.push(
   ['        use_dma = user_wants_dma and self.dma_capable','Select DMA only when both the setting and firmware capability allow it.']
  ],concept:'The Settings page displays 512 bytes as its default, but the physical backend calls send_file(path) without passing chunk_bytes. This method therefore uses its 256-byte default. This is a real UI-to-controller wiring issue, not a visual detail.'}
 );
+
+// Separately verified excerpts from the newer application baseline.
+codeLessons.push(...[
+  {
+    "id": "current-part-plan",
+    "level": "CURRENT APPLICATION",
+    "name": "Plan a multi-part file transfer",
+    "path": "application-source/gui_dev_v3/serial/transfer_plan.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "13-20",
+    "lang": "python",
+    "summary": "The current application computes a bounded part size and count before sending. This does not change the 80 KiB single-part teaching lab.",
+    "lines": [
+      [
+        "    \"\"\"Return a part size/count that obeys both ESP32 receive limits.\"\"\"",
+        "Describe the function result."
+      ],
+      [
+        "    if file_size < 0:",
+        "Reject a negative file length."
+      ],
+      [
+        "        raise ValueError(\"file_size cannot be negative\")",
+        "Raise the error rather than proceeding."
+      ],
+      [
+        "    if chunk_size < 1 or max_file_bytes < 1 or max_chunks < 1:",
+        "Reject invalid limits or chunk size."
+      ],
+      [
+        "        raise ValueError(\"chunk size and firmware limits must be positive\")",
+        "Report invalid arguments."
+      ],
+      [
+        "    part_size = min(int(max_file_bytes), int(chunk_size) * int(max_chunks))",
+        "Take the stricter byte or chunk limit."
+      ],
+      [
+        "    part_count = max(1, (int(file_size) + part_size - 1) // part_size)",
+        "Round up to a part count; even an empty file produces one planned part."
+      ],
+      [
+        "    return part_size, part_count",
+        "Return both part size and number of parts."
+      ]
+    ],
+    "concept": "The desktop planner obeys both the byte limit and the number of chunks."
+  },
+  {
+    "id": "current-serial-buffer",
+    "level": "CURRENT APPLICATION",
+    "name": "Assemble bounded serial lines",
+    "path": "application-source/gui_dev_v3/serial/line_buffer.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "37-56",
+    "lang": "python",
+    "summary": "The newer application buffers partial serial reads, emits complete nonempty lines and discards oversized records.",
+    "lines": [
+      [
+        "        self._buffer.extend(incoming)",
+        "Append incoming bytes."
+      ],
+      [
+        "        lines: list[str] = []",
+        "Start a list of complete lines."
+      ],
+      [
+        "        while True:",
+        "Process each available complete record."
+      ],
+      [
+        "            newline = self._buffer.find(b\"\\n\")",
+        "Find the next newline delimiter."
+      ],
+      [
+        "            if newline < 0:",
+        "If none exists, keep the partial record."
+      ],
+      [
+        "                break",
+        "Stop the loop until more bytes arrive."
+      ],
+      [
+        "            raw = bytes(self._buffer[:newline])",
+        "Extract the bytes preceding the delimiter."
+      ],
+      [
+        "            del self._buffer[:newline + 1]",
+        "Consume the record including the newline."
+      ],
+      [
+        "            if len(raw) > self.max_line_bytes:",
+        "Check the record length."
+      ],
+      [
+        "                self.overflow_count += 1",
+        "Count oversized records."
+      ],
+      [
+        "                continue",
+        "Skip the oversized line."
+      ],
+      [
+        "            line = raw.rstrip(b\"\\r\").decode(\"utf-8\", errors=\"replace\").strip()",
+        "Decode UTF-8, trim carriage return and whitespace."
+      ],
+      [
+        "            if line:",
+        "Only emit nonempty text."
+      ],
+      [
+        "                lines.append(line)",
+        "Store the completed message."
+      ],
+      [
+        "",
+        "Separate record processing from pending-buffer validation."
+      ],
+      [
+        "        if len(self._buffer) > self.max_line_bytes:",
+        "Check the remaining partial line against the bound."
+      ],
+      [
+        "            self._buffer.clear()",
+        "Discard oversized partial bytes."
+      ],
+      [
+        "            self._discarding = True",
+        "Ignore incoming bytes until the next newline."
+      ],
+      [
+        "            self.overflow_count += 1",
+        "Record the overflow."
+      ],
+      [
+        "        return lines",
+        "Return completed lines."
+      ]
+    ],
+    "concept": "USB read boundaries are not message boundaries; bounded buffering protects the receiver."
+  },
+  {
+    "id": "current-batch-blocks",
+    "level": "CURRENT APPLICATION",
+    "name": "Read reassembled batch parts in order",
+    "path": "application-source/gui_dev_v3/logic/batch_assembler.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "38-42",
+    "lang": "python",
+    "summary": "The completed batch yields disk-staged parts in order using bounded reads instead of concatenating the entire file in memory.",
+    "lines": [
+      [
+        "    def blocks(self) -> Iterator[bytes]:",
+        "Define an iterator of bytes."
+      ],
+      [
+        "        for index in range(1, self.part_count + 1):",
+        "Visit one-based part indices in order."
+      ],
+      [
+        "            with (Path(self.staging.name) / str(index)).open(\"rb\") as part:",
+        "Open the corresponding staged part in binary mode."
+      ],
+      [
+        "                while block := part.read(64 * 1024):",
+        "Read at most 64 KiB at a time, stopping at end of file."
+      ],
+      [
+        "                    yield block",
+        "Yield the block to the caller."
+      ]
+    ],
+    "concept": "Ordering and bounded memory use matter when desktop files exceed the firmware's single-part limit."
+  },
+  {
+    "id": "current-receiver-lock",
+    "level": "CURRENT APPLICATION",
+    "name": "Serialize receiver database access",
+    "path": "application-source/gui_dev_v3/rx/receiver_storage.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "30-45",
+    "lang": "python",
+    "summary": "The newer receiver storage coordinates in-process and cross-process access, including recovery before yielding the locked operation.",
+    "lines": [
+      [
+        "@contextmanager",
+        "Turn the generator into a context manager."
+      ],
+      [
+        "def lock_state(directory: Path) -> Iterator[None]:",
+        "Accept the receiver storage directory."
+      ],
+      [
+        "    \"\"\"Serialize receiver database reads and writes across application processes.\"\"\"",
+        "Document the cross-process contract."
+      ],
+      [
+        "    with _STATE_LOCK:",
+        "Acquire the in-process state lock."
+      ],
+      [
+        "        try:",
+        "Start handling directory errors."
+      ],
+      [
+        "            directory.mkdir(parents=True, exist_ok=True)",
+        "Create the storage directory if needed."
+      ],
+      [
+        "        except OSError as exc:",
+        "Catch operating-system failures."
+      ],
+      [
+        "            raise ReceiverStorageError(f\"Could not open receiver database storage: {directory}\") from exc",
+        "Wrap the failure in a receiver-specific error."
+      ],
+      [
+        "        lock = QLockFile(str(directory / STATE_LOCK_NAME))",
+        "Create a Qt file lock for the shared state."
+      ],
+      [
+        "        if not lock.tryLock(2000):",
+        "Attempt to acquire the lock with a two-second timeout."
+      ],
+      [
+        "            raise ReceiverStorageError(f\"Receiver database storage is locked or unavailable: {directory}\")",
+        "Report failure instead of continuing unsafely."
+      ],
+      [
+        "        try:",
+        "Begin the protected operation."
+      ],
+      [
+        "            _recover_pending_restore(directory)",
+        "Recover a pending restore before exposing state."
+      ],
+      [
+        "            yield",
+        "Yield control to the operation while holding the lock."
+      ],
+      [
+        "        finally:",
+        "Ensure cleanup even after an exception."
+      ],
+      [
+        "            lock.unlock()",
+        "Release the file lock."
+      ]
+    ],
+    "concept": "Storage integrity requires coordination beyond the optical CRC."
+  },
+  {
+    "id": "current-ber-length",
+    "level": "CURRENT APPLICATION",
+    "name": "Account for missing bytes in BER",
+    "path": "application-source/gui_dev_v3/logic/ber_bridge.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "63-67",
+    "lang": "python",
+    "summary": "The current BER comparison counts missing or extra bits separately from errors in the overlapping region.",
+    "lines": [
+      [
+        "    length_delta = len(received) - len(expected)",
+        "Compute received minus expected length."
+      ],
+      [
+        "    missing_or_extra_bits = abs(length_delta) * 8",
+        "Convert the absolute length difference to a bit count."
+      ],
+      [
+        "    strict_bit_errors = overlap_bit_errors + missing_or_extra_bits",
+        "Add length errors to overlapping bit errors."
+      ],
+      [
+        "    overlap_bits = overlap * 8",
+        "Count comparable bits in the overlap."
+      ],
+      [
+        "    strict_bits = max(len(expected), len(received)) * 8",
+        "Use the longer payload as the strict denominator."
+      ]
+    ],
+    "concept": "An apparently perfect overlap can still represent an incomplete file."
+  }
+]);

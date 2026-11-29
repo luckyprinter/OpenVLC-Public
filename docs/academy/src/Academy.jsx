@@ -12,6 +12,7 @@ import Foundations, { OpticalIntro } from './Foundations.jsx';
 import {AccessibleTabs} from './AccessibleTabs.jsx';
 import {stages,paths,appScreens,settingCatalog,dataTopics} from './learningCatalog.js';
 import {ErrorBoundary} from './ErrorBoundary.jsx';
+const Workshop = React.lazy(() => import('./Workshop.jsx'));
 const SearchPage = React.lazy(() => import('./SearchPage.jsx'));
 const CodeStudio = React.lazy(() => import('./CodeStudio.jsx'));
 const TransferLab = React.lazy(() => import('./TransferLab.jsx'));
@@ -159,7 +160,7 @@ function AppAtlas({onOpenCode,initialItem}) {
  const selectSection=(next)=>{setSection(next);if(next==='tx')setScreen('tx-dashboard');if(next==='rx')setScreen('rx-dashboard');if(next==='settings'){setRole('rx');setSetting('rx-margin')}if(next==='data')setDataId('live')};
  return <section className="app-atlas-section">
   <div className="section-kicker">APPLICATION & OBSERVABILITY ATLAS <span>ACTUAL GUI · PINNED SOURCE</span></div>
-  <div className="section-title-row"><div><p className="eyebrow">EXPLORE WHAT THE APPLICATION REALLY DOES</p><h2>Every screen has<br/><i>a job to do.</i></h2></div><p className="section-intro">Explore the transmitter and receiver interfaces, inspect important settings, and learn where each graph or viewer gets its data. Select a screen or setting to reveal its behavior and exact source locations.</p></div>
+  <div className="section-title-row"><div><p className="eyebrow">EXPLORE WHAT THE APPLICATION REALLY DOES</p><h2>Every screen has<br/><i>a job to do.</i></h2></div><p className="section-intro">Explore the transmitter and receiver interfaces, inspect important settings, and learn where each graph or viewer gets its data. Select a screen or setting to reveal its behavior and exact source locations. <a href="#workshop" style={{textDecoration:'underline'}}>Try the connected operator workshop.</a></p></div>
   <AccessibleTabs id="atlas" className="atlas-main-tabs" label="Application atlas sections" options={[[ 'tx','TX APPLICATION'],['rx','RX APPLICATION'],['settings','SETTINGS'],['data','SIGNAL & DATA']].map(([id,label])=>({id,label}))} selected={section} onSelect={selectSection}/>
    <div role="tabpanel" id="atlas-panel" aria-labelledby={'atlas-tab-'+section} tabIndex={0}>
   {(section==='tx'||section==='rx')&&activeScreen&&<div className="atlas-screen-layout">
@@ -294,7 +295,7 @@ function HomePage({navigate}){
     <p>Two ESP32 boards send a file across a room using an LED and a photodiode. Follow the signal from the first byte to the recovered file.</p>
     <div className="foundation-next">
      <button className="reading-primary" onClick={()=>navigate('foundations')}>Follow a file through light</button>
-     <button className="reading-secondary" onClick={()=>navigate('code')}>Open Code Studio</button>
+     <button className="reading-secondary" onClick={()=>navigate('workshop')}>Try TX/RX workshop</button><button className="reading-secondary" onClick={()=>navigate('code')}>Open Code Studio</button>
      <button className="reading-secondary" onClick={()=>navigate('search')}><Search size={16} aria-hidden="true"/> Search the Academy</button>
     </div>
    </div>
@@ -320,7 +321,7 @@ const navigation = [
 
 function readRoute(){
  const [page,selection]=window.location.hash.slice(1).split('/');
- if(page==='foundations') return {view:page};
+ if(page==='foundations'||page==='workshop') return {view:page};
  if(['journey','atlas','search','deepdive'].includes(page)) {
   let decoded;try{decoded=selection?decodeURIComponent(selection):undefined;}catch{decoded=undefined;}
   return {view:page,selection:decoded};
@@ -381,9 +382,10 @@ export default function Academy(){
    {view==='lab'&&<React.Suspense fallback={<p className="deep-dive-loading" role="status">Loading transfer lab…</p>}><TransferLab guided={selection==='guided'} onOpenCode={openCode}/></React.Suspense>}
    {view==='deepdive'&&<React.Suspense fallback={<div className="deep-dive-loading" role="status">Loading the pinned repository index…</div>}><DeepDive onOpenCode={openCode} initialPath={selection}/></React.Suspense>}
    {view==='search'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading search index…</p>}><SearchPage initialScope={selection}/></React.Suspense>}
+   {view==='workshop'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading operator workshop…</p>}><Workshop/></React.Suspense>}
    {view==='practice'&&<PracticePage openPath={openPath} onOpenCode={openCode}/>}
    {view==='path'&&<PathDetail key={selection} id={selection} onBack={backToPaths}/>}
   </ErrorBoundary></motion.div></AnimatePresence></main>
-  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
+  <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
  </div>
 }

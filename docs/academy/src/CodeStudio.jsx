@@ -24,7 +24,7 @@ function CodeLesson({lesson}){
  const [line,setLine]=useState(0);
  const source=link(lesson.path,lesson.ref,lesson.range);
  return <article className="code-lesson">
-  <div className="code-lesson-head"><div><span className="eyebrow">{lesson.level}</span><h3>{lesson.name}</h3><p>{lesson.summary}</p></div><a href={source} target="_blank" rel="noreferrer">SOURCE LINES <ArrowUpRight size={14}/></a></div>
+  <div className="code-lesson-head"><div><span className="eyebrow">{lesson.level} · {lesson.ref.slice(0,8)}</span><h3>{lesson.name}</h3><p>{lesson.summary}</p></div><a href={source} target="_blank" rel="noreferrer">SOURCE LINES <ArrowUpRight size={14}/></a></div>
   <div className="code-editor"><div className="editor-bar"><span><i/> {lesson.path.split('/').slice(-1)[0]}</span><span>{lesson.lang.toUpperCase()} · L{lesson.range.replace('-', '–')}</span></div><div className="editor-code">{lesson.lines.map(([code,explain],i)=>(
     <React.Fragment key={i}>
      <button className={'editor-line '+(line===i?'chosen':'')} aria-pressed={line===i} onClick={()=>setLine(i)}>
@@ -80,9 +80,10 @@ export default function CodeStudio({initialLesson}){
  React.useEffect(()=>{setActive(normalize(initialLesson))},[initialLesson]); const [query,setQuery]=useState(''); const selected=codeLessons.find(x=>x.id===active)||codeLessons[0];
  const [browse,setBrowse]=useState(false);
  const reader=React.useRef(null);
- const groups=['APPLICATION','FIRMWARE · TX','FIRMWARE · RX'];
+ const groups=['APPLICATION','CURRENT APPLICATION','FIRMWARE · TX','FIRMWARE · RX'];
  function chooseLesson(id){
   setActive(id);
+  window.history.replaceState(null,'','#code/'+encodeURIComponent(id));
   setBrowse(false);
   if(window.matchMedia('(max-width: 720px)').matches){
    requestAnimationFrame(()=>reader.current?.focus());

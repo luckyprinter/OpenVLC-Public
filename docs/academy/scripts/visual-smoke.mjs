@@ -211,6 +211,17 @@ try {
     }
 
     if ([390,1366].includes(width)) {
+      await page.goto(baseUrl+'#workshop',{waitUntil:'domcontentloaded'});
+      await page.getByRole('button',{name:'Use sample file'}).click();
+      await page.getByRole('button',{name:'Prepare transmission'}).click();
+      await page.getByRole('button',{name:'Start transmission'}).click();
+      await page.getByRole('button',{name:'Repeat full round'}).click();
+      await page.getByRole('button',{name:'Inspect reference comparison'}).click();
+      await page.getByText('Reconstructed bytes match the reference.',{exact:true}).waitFor();
+      if(await page.evaluate(()=>document.documentElement.scrollWidth)>width+1) failures.push(width+'px workshop overflow');
+      await page.screenshot({path:output+'/workshop-'+width+'.png',fullPage:true});
+      await page.getByRole('link',{name:'Read the exact part planner'}).click();
+      await page.getByRole('heading',{name:'Plan a multi-part file transfer'}).waitFor();
       await page.goto(baseUrl+'#search',{waitUntil:'domcontentloaded'});
       await page.getByRole('searchbox',{name:'Search Academy content'}).fill('start_transmission');
       await page.getByRole('button',{name:'Pinned files',exact:true}).click();

@@ -1,0 +1,7 @@
+# Agency Agents 100-point acceptance contract
+
+Adopt the repository-root .opencode/agents definitions. The Code Reviewer and Reality Checker own blocking criteria; Frontend, UX, UI, Backend Architect, Accessibility Auditor, Performance Benchmarker, Evidence Collector, DevOps Automator, Technical Writer and Security Auditor own their corresponding evidence. Do not claim independent agent runs unless actually executed.
+
+A perfect score requires evidence in every category, not an assertion that the code is flawless: production/preview parity, accurate pinned explanations, automated and manual accessible interaction, field performance, security review, full regression tests, independently observed learner outcomes, complete source drift review and a reproducible release. Missing evidence blocks a perfect rating. Browser simulations must never be described as measured optical hardware results.
+
+Current increment: guided operator workshop with deterministic real model, newer application excerpts (part planner, serial buffer, ordered batch reading, receiver storage lock, strict BER), crosslinks and additional tests. Existing pinned lessons are retained. Newer source is not fully re-annotated. Real hardware, manual assistive technology and learner testing remain external requirements.

@@ -11,7 +11,7 @@ const result=[];
 const routes=[
  ['home','.academy-reading-home'],['journey','.journey-section'],['atlas','.app-atlas-section'],
  ['foundations','.foundation-lesson'],['lab','.transfer-lab'],['code','.code-studio'],['deepdive','.deep-dive-section'],
- ['practice','.practice-page'],['search','.academy-search-page'],['search/current','.revision-counts']
+ ['practice','.practice-page'],['workshop','.workshop-page'],['search','.academy-search-page'],['search/current','.revision-counts']
 ];
 async function scan(page,width,route){
  await page.evaluate(()=>document.fonts.ready.then(()=>true));
@@ -31,6 +31,11 @@ try{
      await page.locator('.stage-rail button').nth(index).click();
      await page.waitForFunction(i=>{const ids=['file','usb','frame','coding','light','detect','decode','verify'];return document.querySelector('.stage-scene')?.dataset.stage===ids[i];},index);
      await scan(page,width,route+'/stage-'+(index+1));
+    }
+   }else if(route==='workshop'){
+    await scan(page,width,route+'/select');
+    for(const [button,label] of [['Use sample file','configure'],['Prepare transmission','transmit'],['Start transmission','receive'],['Repeat full round','recovered'],['Inspect reference comparison','compare']]){
+     await page.getByRole('button',{name:button,exact:true}).click();await scan(page,width,route+'/'+label);
     }
    }else if(route==='atlas'){
     for(const name of ['TX APPLICATION','RX APPLICATION','SETTINGS','SIGNAL & DATA']){

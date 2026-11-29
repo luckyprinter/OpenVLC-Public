@@ -249,19 +249,23 @@ function CodePracticeLab({onOpenCode}){
 function HomePage({navigate}){
  return <div className="reading-surface academy-reading-home">
   <section className="reading-hero" id="home">
-   <div>
-    <p className="reading-kicker">OpenVLC Academy</p>
+   <div className="home-hero-copy">
+    <p className="reading-kicker">OpenVLC Academy · Visible-light communication</p>
     <h1>Data carried<br/>by <em>light.</em></h1>
     <p>Two ESP32 boards send a file across a room using an LED and a photodiode. Follow the signal from the first byte to the recovered file.</p>
-    <div className="foundation-next">
-     <button className="reading-primary" onClick={()=>navigate('foundations')}>Follow a file through light</button>
-     <button className="reading-secondary" onClick={()=>navigate('workshop')}>Try TX/RX workshop</button><button className="reading-secondary" onClick={()=>navigate('code')}>Open Code Studio</button>
-     <button className="reading-secondary" onClick={()=>navigate('search')}><Search size={16} aria-hidden="true"/> Search the Academy</button>
+    <div className="foundation-next home-primary-action">
+     <button className="reading-primary" onClick={()=>navigate('foundations')}>Follow a file through light <ArrowRight size={18} aria-hidden="true"/></button>
     </div>
+    <div className="home-facts" aria-label="Prototype at a glance"><span>2 ESP32 boards</span><span>1 optical link</span><span>4B5B + OOK</span></div>
    </div>
    <OpticalIntro/>
+   <div className="home-quick-links" aria-label="Quick access">
+    <button onClick={()=>navigate('workshop')}><CircuitBoard size={20} aria-hidden="true"/><span><b>Try TX/RX workshop</b><small>Operate a file transfer</small></span><ArrowRight size={17} aria-hidden="true"/></button>
+    <button onClick={()=>navigate('code')}><Code2 size={20} aria-hidden="true"/><span><b>Open Code Studio</b><small>Trace actual source</small></span><ArrowRight size={17} aria-hidden="true"/></button>
+    <button onClick={()=>navigate('search')}><Search size={20} aria-hidden="true"/><span><b>Search the Academy</b><small>Find a topic or function</small></span><ArrowRight size={17} aria-hidden="true"/></button>
+   </div>
   </section>
-  <ResumeCard/>
+  <div className="home-resume-wrap"><ResumeCard/></div>
   <section className="reading-links" aria-label="Explore the Academy"><div className="reading-links-heading"><p className="reading-kicker">CHOOSE HOW DEEP TO GO</p><h2>One prototype. Four ways to learn.</h2><p>Start with the visual explanation, then move into the application, signal path and verified code.</p></div>
    <button onClick={()=>navigate('paths')}><Lightbulb aria-hidden="true"/><small>01 · EXPLORER</small><b>Learning paths</b><span>Explore the hardware, protocol, and software in depth.</span></button>
    <button onClick={()=>navigate('atlas')}><CircuitBoard aria-hidden="true"/><small>02 · OPERATOR</small><b>Application Atlas</b><span>Explore TX and RX screens, settings, graphs and files.</span></button>

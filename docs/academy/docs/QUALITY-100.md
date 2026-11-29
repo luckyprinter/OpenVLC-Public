@@ -12,3 +12,7 @@ Current increment: guided operator workshop with deterministic real model, newer
 - Single-group receiver lab demonstrates accepted/duplicate/conflicting parts, CRC and bounded serial parsing. This intentionally does not simulate disk or multiple pending groups, TTL, or measured optical conditions.
 - Build-generated `academy-release.json` and `review/` identify exact build inputs and review tasks; these are provenance, not CI results.
 - Performance gate uses the median of three fresh Chromium loads per profile; LCP <= 2.5 s and CLS <= 0.1. This is controlled lab evidence, not a statistically valid field percentile or INP measurement.
+
+## Live visual-review remediation
+
+The prior hosted run passed 58 checks but identified clipped mobile tabs and 30 instrumentation/font diagnostics. The redesign brings the interactive optical schematic ahead of secondary entry actions, aligns the learning card with the page grid, makes desktop navigation more readable and wraps mobile tabs. Receiver controls begin earlier, and a bounded serial-byte visualization shows pending bytes. System typefaces remove Google Fonts requests; the CSP is tightened accordingly. Live checks fail on clipped controls and console/network errors, and inject axe only through Playwright evaluation. The schematic depicts logical symbols and conceptual hardware, not measured voltages, circuit wiring or actual PCB geometry.

@@ -45,6 +45,11 @@ try {
     }
     if (width <= 720 && !(await page.locator('.mobile-menu').isVisible())) failures.push(width + 'px mobile menu is not visible');
     if (width > 720 && !(await page.getByRole('button', { name: 'CODE STUDIO', exact: true }).isVisible())) failures.push(width + 'px desktop navigation is not visible');
+    if(width<=720){
+      const demo=await page.locator('.optical-intro').boundingBox();
+      const links=await page.locator('.home-quick-links').boundingBox();
+      if(!demo||!links||demo.y>=links.y||demo.y>660) failures.push(width+'px optical model is not prioritized in the initial viewport');
+    }
     await page.screenshot({ path: output + '/home-' + width + '.png', fullPage: true });
 
     if (width <= 720) await page.locator('.mobile-menu').click();
@@ -63,6 +68,7 @@ try {
     if (!(await page.locator('.trace-detail').innerText()).includes('RX_FILE_HEX')) failures.push(width + 'px USB serial layer does not explain the completed RX_FILE_HEX handoff');
     await page.locator('.trace-tabs button').nth(0).click();
     await page.waitForTimeout(380);
+    if(await page.locator('.trace-tabs').evaluate(el=>el.scrollWidth>el.clientWidth+1)) failures.push(width+'px implementation tabs still require horizontal scrolling');
     const stageWidth = await page.locator('.journey-content').evaluate(el => el.getBoundingClientRect().width);
     if (stageWidth > width + 1) failures.push(width + 'px journey panel exceeds viewport: ' + stageWidth);
     const journeyScroll = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -127,6 +133,7 @@ try {
     if(width<=720) await page.getByLabel('Choose a graph or viewer').selectOption({label:'Table Builder preview'});
     else await page.getByRole('button', { name: /Table Builder preview/ }).click();
     if (!(await page.locator('.atlas-detail-card').last().innerText()).includes('MOCK / SYNTHETIC DATA')) failures.push(width + 'px Table Builder data provenance was not disclosed');
+    if(await page.locator('.atlas-main-tabs').evaluate(el=>el.scrollWidth>el.clientWidth+1)) failures.push(width+'px Atlas tabs still require horizontal scrolling');
     const atlasScroll = await page.evaluate(() => document.documentElement.scrollWidth);
     if (atlasScroll > width + 1) failures.push(width + 'px application atlas horizontal overflow: ' + atlasScroll);
     if ([360, 390, 768, 1366].includes(width)) await page.screenshot({ path: output + '/atlas-' + width + '.png', fullPage: true });

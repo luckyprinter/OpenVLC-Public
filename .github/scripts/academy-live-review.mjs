@@ -25,12 +25,12 @@ async function overflow(page,scope,route,width){
  const result=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,clipped:[...document.querySelectorAll('button,a,input,select')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.top>=0&&r.top<innerHeight&&r.right>innerWidth+1&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('pre,.editor-code,.deep-source-viewer');}).slice(0,8).map(e=>({text:(e.innerText||e.getAttribute('aria-label')||e.tagName).slice(0,80),right:Math.round(e.getBoundingClientRect().right)}))}));
  report.geometry.push({scope,route,...result});
  assert.ok(result.document<=width+1&&result.body<=width+1,'Document horizontal overflow: '+JSON.stringify(result));
+ assert.equal(result.clipped.length,0,'Visible controls clipped horizontally: '+JSON.stringify(result.clipped));
 }
 async function scan(page,scope,route){
  if(!process.env.ACADEMY_AXE_SCRIPT)return;
  await page.evaluate(()=>document.fonts.ready);
- await page.addScriptTag({path:process.env.ACADEMY_AXE_SCRIPT}).catch(()=>{});
- // CSP may prevent inline injected scripts; evaluate the pinned axe bundle directly.
+ // Playwright evaluates the pinned axe bundle directly; no DOM script injection.
  if(!await page.evaluate(()=>!!window.axe))await page.evaluate(await readFile(process.env.ACADEMY_AXE_SCRIPT,'utf8'));
  const a=await page.evaluate(()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
  const violations=a.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
@@ -107,4 +107,4 @@ report.finished=new Date().toISOString();
 const failed=report.checks.filter(c=>c.status==='fail');
 console.log(JSON.stringify({checks:report.checks.length,passed:report.checks.length-failed.length,failed,issueCount:report.issues.length,geometry:report.geometry.filter(g=>g.clipped.length),accessibilityScans:report.accessibility.length,manifest:report.manifest,headers:report.headers},null,2));
 await writeFile(out+'/report.json',JSON.stringify(report,null,2));
-if(failed.length||report.issues.some(i=>i.kind==='pageerror'))process.exitCode=1;
+if(failed.length||report.issues.some(i=>['pageerror','console','network'].includes(i.kind)))process.exitCode=1;

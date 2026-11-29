@@ -30,3 +30,7 @@ Status: NEEDS WORK until evidence supports release. Do not claim a score or succ
 ## Installed Agency Agents
 
 Twelve original Agency definitions are included under the repository-root `.opencode/agents/` directory, converted using the upstream OpenCode format. Invoke the actual subagents in OpenCode for independent follow-up review. This change adds a CI gzip budget, runtime dependency audit and a source-drift/build-commit artifact; these gates must run before release.
+
+## Search and source revision inventory
+
+Added a search route over the learning catalog, annotated lessons, pinned file and symbol index, and the application/firmware baseline at e79b4d19. The current inventory is a file-level comparison, not a claim that newer code has been independently taught or reviewed. Source verification checks every comparison entry against both immutable Git snapshots. Browser smoke tests exercise search and deep links.

@@ -108,11 +108,11 @@ const deepLessons = {
  'firmware/rx/rx.ino':['rx-majority','rx-decode','rx-crc']
 };
 
-export default function DeepDive({onOpenCode}) {
+export default function DeepDive({onOpenCode,initialPath}) {
  const [query,setQuery]=useState('');
  const [category,setCategory]=useState('ALL');
  const [status,setStatus]=useState('ALL');
- const [selected,setSelected]=useState('application-source/gui_dev_v3/tx/dashboard.py');
+ const [selected,setSelected]=useState(()=>repoIndex.some(file=>file.path===initialPath)?initialPath:'application-source/gui_dev_v3/tx/dashboard.py');
  const [symbolQuery,setSymbolQuery]=useState('');
  const [activeSymbolLine,setActiveSymbolLine]=useState(null);
  const [source,setSource]=useState(null);
@@ -166,6 +166,7 @@ export default function DeepDive({onOpenCode}) {
   <div className="section-kicker">COMPLETE REPOSITORY DEEP DIVE <span>OPTIONAL · ADVANCED READING</span></div>
   <div className="section-title-row"><div><p className="eyebrow">GO BEYOND THE GUIDED CURRICULUM</p><h2>Explore the whole<br/><i>source repository.</i></h2></div><p className="section-intro">This is the optional reference layer. Search every tracked file, inspect indexed classes and functions, follow verified cross-file relationships, and open the exact source revision. You do not need this page to complete the beginner learning paths.</p></div>
   <div className="deep-dive-stats"><div><b>{files.length}</b><span>TRACKED FILES</span></div><div><b>{codeCount}</b><span>CODE FILES</span></div><div><b>{symbolCount.toLocaleString()}</b><span>INDEXED SYMBOLS</span></div><div><b>{docCount}</b><span>DOCUMENTS WITH HEADINGS</span></div></div>
+  <div className="source-version-note"><p>This is the audited teaching snapshot, not the latest application source. Compare the newer baseline before using these lessons to modify current code.</p><a href="#search/current">Compare current application and firmware files <ArrowUpRight size={14}/></a></div>
   <div className="deep-dive-pin"><span>PINNED SOURCE SNAPSHOT</span><code>OpenVLC-Public · {SOURCE_PIN}</code><a href={'https://github.com/luckyprinter/OpenVLC-Public/tree/'+SOURCE_PIN} target="_blank" rel="noreferrer">VIEW REPOSITORY <ArrowUpRight size={13}/></a></div>
   <div className="deep-dive-layout">
    <aside className="deep-dive-browser">

@@ -446,3 +446,10 @@
 
 .trace-tabs + [role="tabpanel"] { grid-column: 1 / -1; min-width:0; }
 .academy-shell [role="tabpanel"]:focus-visible {outline:2px solid var(--amber);outline-offset:3px;}
+
+.academy-search-trigger{display:grid;place-items:center;flex:0 0 40px;width:40px;height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.source-version-note{border:1px solid var(--line-strong);background:var(--panel);border-radius:.6rem;padding:1rem;margin:1rem 0;color:var(--ink)}
+.source-version-note p{font-size:.9375rem;line-height:1.65}
+.source-version-note a{display:inline-flex;min-height:44px;align-items:center;gap:.4rem;text-decoration:underline;color:var(--ink)}
+@media(min-width:721px) and (max-width:1020px){.academy-header nav{gap:.55rem}.academy-search-trigger{flex-basis:32px;width:32px}.academy-header{padding-inline:1rem}}
+@media(max-width:720px){.academy-search-trigger{margin-left:auto}.academy-header{gap:.5rem}}

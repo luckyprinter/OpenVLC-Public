@@ -206,6 +206,22 @@ try {
       await page.getByRole('heading', { name: 'Validate a complete frame' }).waitFor();
     }
 
+    if ([390,1366].includes(width)) {
+      await page.goto(baseUrl+'#search',{waitUntil:'domcontentloaded'});
+      await page.getByRole('searchbox',{name:'Search Academy content'}).fill('start_transmission');
+      await page.getByRole('button',{name:'Pinned files',exact:true}).click();
+      await page.getByRole('link',{name:/tx_app_state.py/}).first().click();
+      await page.waitForSelector('.deep-file-head');
+      if(!(await page.locator('.deep-file-head code').innerText()).endsWith('tx_app_state.py')) failures.push(width+'px search deep link did not select its source file');
+      await page.goto(baseUrl+'#search/current',{waitUntil:'domcontentloaded'});
+      await page.getByRole('heading',{name:'Source revision comparison'}).waitFor();
+      await page.getByLabel('Change status').selectOption('changed');
+      await page.getByRole('searchbox',{name:'Search Academy content'}).fill('serial/controllers.py');
+      await page.getByRole('link',{name:/controllers.py/}).waitFor();
+      if(!(await page.getByRole('link',{name:/controllers.py/}).getAttribute('href')).includes('/blob/e79b4d19')) failures.push(width+'px current source search link is not pinned to audit baseline');
+      if(await page.evaluate(()=>document.documentElement.scrollWidth)>width+1) failures.push(width+'px search horizontal overflow');
+      await page.screenshot({path:output+'/search-'+width+'.png',fullPage:true});
+    }
     await page.close();
   }
 } finally {

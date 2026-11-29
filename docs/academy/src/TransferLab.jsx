@@ -302,6 +302,7 @@ export default function TransferLab({ guided = false, onOpenCode }) {
         </section>
       </div>
       <PacketInspector transfer={transfer} packet={packet} selectPacket={setPacket} state={session} rate={rate} />
+      <section className="source-version-note"><h2>Connect the model to the real application</h2><p>Explore the pinned desktop interfaces and firmware behind this exercise. These links teach the physical workflow; the browser lab is not connected to an ESP32.</p><a href="#atlas/tx-dashboard">TX Dashboard — select and start</a><span> · </span><a href="#journey/usb">USB serial and firmware</a><span> · </span><a href="#atlas/rx-dashboard">RX Dashboard — receive and inspect</a></section>
     </section>
   );
 }

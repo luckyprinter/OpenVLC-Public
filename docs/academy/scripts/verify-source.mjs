@@ -162,6 +162,8 @@ try {
   if (!Array.isArray(repoIndex) || !repoIndex.length) throw new Error('Repository index must contain file entries');
   const explorerPin = checkPage(explorer, 'DeepDive.jsx', 'SOURCE_PIN');
   checkPage(academy, 'Academy.jsx', 'FW');
+  checkPage(source('lessonCatalog.js'), 'lessonCatalog.js', 'FW');
+  checkPage(source('CodeStudio.jsx'), 'CodeStudio.jsx', 'FW');
 
   const files = filesAt(explorerPin);
   const indexedPaths = new Set();

@@ -443,3 +443,6 @@
  .academy-shell .stage-actions button {flex:1 1 42%;white-space:normal;}
  .academy-shell .deep-symbol-list>button>b {white-space:normal;overflow-wrap:anywhere;}
 }
+
+.trace-tabs + [role="tabpanel"] { grid-column: 1 / -1; min-width:0; }
+.academy-shell [role="tabpanel"]:focus-visible {outline:2px solid var(--amber);outline-offset:3px;}

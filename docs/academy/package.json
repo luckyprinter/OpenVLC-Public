@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test:visual": "node scripts/visual-smoke.mjs",
     "test": "node --test",
-    "test:source": "node scripts/verify-source.mjs"
+    "test:source": "node scripts/verify-source.mjs",
+    "test:budget": "node scripts/check-budget.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.18.2",

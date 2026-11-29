@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowUpRight, Code2, Search} from 'lucide-react';
 import repoIndex from './data/repo-index.json';
+import {codeLessons} from './lessonCatalog.js';
 import './deep-dive.css';
 
 const REPO='https://github.com/luckyprinter/OpenVLC-Public';
@@ -107,7 +108,7 @@ const deepLessons = {
  'firmware/rx/rx.ino':['rx-majority','rx-decode','rx-crc']
 };
 
-export default function DeepDive({onOpenCode,codeLessons}) {
+export default function DeepDive({onOpenCode}) {
  const [query,setQuery]=useState('');
  const [category,setCategory]=useState('ALL');
  const [status,setStatus]=useState('ALL');

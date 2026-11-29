@@ -11,7 +11,7 @@ const result=[];
 const routes=[
  ['home','.academy-reading-home'],['progress','.learning-dashboard'],['path/start/0','.focused-lesson'],['journey','.journey-section'],['atlas','.app-atlas-section'],
  ['foundations','.foundation-lesson'],['lab','.transfer-lab'],['code','.code-studio'],['deepdive','.deep-dive-section'],
- ['practice','.practice-page'],['workshop','.workshop-page'],['search','.academy-search-page'],['search/current','.revision-counts']
+ ['practice','.practice-page'],['workshop','.workshop-page'],['receiver','.receiver-lab'],['search','.academy-search-page'],['search/current','.revision-counts']
 ];
 async function scan(page,width,route){
  await page.evaluate(()=>document.fonts.ready.then(()=>true));
@@ -37,6 +37,12 @@ try{
     for(const [button,label] of [['Use sample file','configure'],['Prepare transmission','transmit'],['Start transmission','receive'],['Repeat full round','recovered'],['Inspect reference comparison','compare']]){
      await page.getByRole('button',{name:button,exact:true}).click();await scan(page,width,route+'/'+label);
     }
+   }else if(route==='receiver'){
+    await scan(page,width,route+'/initial');
+    for(const n of [3,1,2])await page.getByRole('button',{name:'Receive part '+n,exact:true}).click();
+    await scan(page,width,route+'/complete');
+    await page.getByRole('button',{name:'Reset assembly'}).click();await page.getByRole('button',{name:'Receive part 1',exact:true}).click();await page.getByRole('button',{name:'Conflicting part 1'}).click();
+    await page.getByRole('button',{name:/Oversized fragment/}).click();await scan(page,width,route+'/error');
    }else if(route==='atlas'){
     for(const name of ['TX APPLICATION','RX APPLICATION','SETTINGS','SIGNAL & DATA']){
      const tab=page.getByRole('tab',{name,exact:true});

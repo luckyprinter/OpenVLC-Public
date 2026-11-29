@@ -53,7 +53,7 @@ try{
  await page.getByRole('link',{name:'Continue learning',exact:true}).click();
  await page.getByRole('button',{name:'MARK LESSON COMPLETE'}).click();
  await page.getByRole('button',{name:'NEXT',exact:true}).focus();await page.keyboard.press('Enter');
- assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'H2');
+ await page.waitForFunction(()=>document.activeElement?.tagName==='H2');
  assert.ok(page.url().endsWith('#path/start/1'));
  await page.getByRole('link',{name:'My learning dashboard'}).click();
  await page.getByRole('progressbar',{name:'Learning progress',exact:true}).waitFor();
@@ -66,6 +66,14 @@ try{
  await page.getByRole('button',{name:'Clear learning progress'}).click();await page.getByRole('button',{name:'Confirm clear progress'}).click();
  assert.equal(await page.getByRole('progressbar',{name:'Learning progress',exact:true}).getAttribute('aria-valuenow'),'0');
  reports.push({check:'Keyboard lesson navigation, resume, reload and explicit local reset',result:'pass'});
+ await page.goto(base+'#receiver');
+ for(const n of [3,1,1,2])await page.getByRole('button',{name:'Receive part '+n,exact:true}).click();
+ await page.getByText(/Exact reference match/).waitFor();
+ await page.getByRole('button',{name:'Reset assembly'}).click();await page.getByRole('button',{name:'Receive part 1',exact:true}).click();await page.getByRole('button',{name:'Conflicting part 1'}).click();await page.getByText(/Conflicting duplicate · incomplete group discarded/).waitFor();
+ await page.getByRole('button',{name:/Partial read/}).click();await page.getByRole('button',{name:/Finish message/}).click();await page.getByText('RX_OK',{exact:true}).waitFor();
+ await page.getByRole('button',{name:/Oversized fragment/}).click();await page.getByText('Discarding until newline',{exact:true}).waitFor();await page.getByRole('button',{name:/Recover at newline/}).click();await page.locator('.receiver-terminal').getByText('ACK',{exact:true}).waitFor();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth)<=391);await page.screenshot({path:'artifacts/receiver-lab-390.png',fullPage:true});
+ reports.push({check:'Receiver out-of-order assembly, conflicting duplicate and serial overflow recovery',result:'pass'});
  await page.close();
 }finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile('artifacts/release-smoke.json',JSON.stringify(reports,null,2));}
 console.log(JSON.stringify(reports,null,2));

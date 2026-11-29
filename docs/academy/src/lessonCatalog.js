@@ -706,3 +706,295 @@ codeLessons.push(...[
     "concept": "An apparently perfect overlap can still represent an incomplete file."
   }
 ]);
+
+codeLessons.push(...[
+  {
+    "id": "current-batch-reject",
+    "level": "CURRENT APPLICATION",
+    "name": "Reject an ambiguous or invalid batch",
+    "path": "application-source/gui_dev_v3/logic/batch_assembler.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "129-139",
+    "lang": "python",
+    "summary": "The receiver discards an incomplete group rather than retaining parts after malformed metadata makes it ambiguous.",
+    "lines": [
+      [
+        "        def reject(message: str) -> None:",
+        "Define the rejection path."
+      ],
+      [
+        "            # A malformed fragment makes the group ambiguous; do not retain",
+        "Explain why malformed input invalidates the group."
+      ],
+      [
+        "            # previously accepted parts and accidentally complete it later.",
+        "Do not allow old accepted parts to survive a malformed fragment."
+      ],
+      [
+        "            self._discard_unlocked(group_id)",
+        "Discard staged data for this group."
+      ],
+      [
+        "            raise ValueError(message)",
+        "Raise a validation error."
+      ],
+      [
+        "",
+        "Separate validation from conversion."
+      ],
+      [
+        "        try:",
+        "Attempt conversion to canonical types."
+      ],
+      [
+        "            part_index, part_count, full_crc = int(part_index), int(part_count), int(full_crc)",
+        "Normalize the index, count and whole CRC."
+      ],
+      [
+        "            part_chunks, tid, part_data = int(part_chunks), int(tid), bytes(part_data)",
+        "Normalize chunk count, transfer ID and bytes."
+      ],
+      [
+        "        except (TypeError, ValueError, OverflowError) as exc:",
+        "Catch invalid conversions."
+      ],
+      [
+        "            reject(f\"invalid batch part metadata: {exc}\")",
+        "Reject the whole ambiguous group."
+      ]
+    ],
+    "concept": "Discarding ambiguous state prevents accidental completion from unrelated parts."
+  },
+  {
+    "id": "current-batch-duplicate",
+    "level": "CURRENT APPLICATION",
+    "name": "Handle duplicate and conflicting parts",
+    "path": "application-source/gui_dev_v3/logic/batch_assembler.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "169-181",
+    "lang": "python",
+    "summary": "The receiver compares a duplicate with the existing staged bytes and chunk count. An identical part is tolerated; a conflict invalidates the group.",
+    "lines": [
+      [
+        "        staged_part = Path(batch.staging.name) / str(part_index)",
+        "Choose a staging path from the validated part index."
+      ],
+      [
+        "        try:",
+        "Begin the protected staging operation."
+      ],
+      [
+        "            if part_index in batch.chunks:",
+        "Check if this part index is already stored."
+      ],
+      [
+        "                if batch.chunks[part_index] != part_chunks or staged_part.read_bytes() != part_data:",
+        "Compare both chunk count and staged bytes."
+      ],
+      [
+        "                    reject(\"conflicting duplicate batch part; group discarded\")",
+        "Reject conflicting duplicates and discard the group."
+      ],
+      [
+        "                batch.last_seen = current",
+        "Refresh the time for an identical duplicate."
+      ],
+      [
+        "                return None",
+        "Do not return a completed batch from a duplicate."
+      ],
+      [
+        "            if batch.total_bytes + len(part_data) > self.max_batch_bytes:",
+        "Check the total staged byte budget."
+      ],
+      [
+        "                reject(\"batch exceeds configured byte limit\")",
+        "Reject a batch that would exceed its limit."
+      ],
+      [
+        "            staged_part.write_bytes(part_data)",
+        "Stage the accepted part on disk."
+      ],
+      [
+        "        except OSError:",
+        "Handle storage failure."
+      ],
+      [
+        "            self._discard_unlocked(group_id)",
+        "Discard the group's staged data."
+      ],
+      [
+        "            raise",
+        "Propagate the storage error."
+      ]
+    ],
+    "concept": "Repeated transmission must not silently replace previously accepted bytes."
+  },
+  {
+    "id": "current-batch-complete",
+    "level": "CURRENT APPLICATION",
+    "name": "Finish only after every part arrives",
+    "path": "application-source/gui_dev_v3/logic/batch_assembler.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "183-195",
+    "lang": "python",
+    "summary": "The receiver records part metadata, updates totals, and returns a CompletedBatch only after all expected parts are staged.",
+    "lines": [
+      [
+        "        if part_index == 1:",
+        "When part one arrives, record its start time."
+      ],
+      [
+        "            batch.started_monotonic = started_monotonic",
+        "Retain the start timestamp."
+      ],
+      [
+        "        batch.chunks[part_index] = part_chunks",
+        "Record the chunk count by part index."
+      ],
+      [
+        "        batch.tids[part_index] = tid",
+        "Record the firmware transfer ID for the part."
+      ],
+      [
+        "        batch.total_bytes += len(part_data)",
+        "Increase the staged byte count."
+      ],
+      [
+        "        batch.last_seen = current",
+        "Refresh the group's time."
+      ],
+      [
+        "        if len(batch.chunks) != part_count:",
+        "Compare the number of stored indices with the expected count."
+      ],
+      [
+        "            return None",
+        "Return without completing if any part is missing."
+      ],
+      [
+        "        self._pending.pop(group_id, None)",
+        "Detach the completed batch from pending state."
+      ],
+      [
+        "        return CompletedBatch(",
+        "Create the completed batch record."
+      ],
+      [
+        "            filename, full_crc, batch.staging, part_count, batch.total_bytes,",
+        "Pass the filename, expected whole CRC, staging and sizes."
+      ],
+      [
+        "            sum(batch.chunks.values()), batch.tids[part_count], batch.started_monotonic,",
+        "Include combined chunk count, final part transfer ID and start time."
+      ],
+      [
+        "        )",
+        "Close the completed record."
+      ]
+    ],
+    "concept": "Completion depends on all distinct one-based part indices, not arrival order."
+  },
+  {
+    "id": "current-serial-discard",
+    "level": "CURRENT APPLICATION",
+    "name": "Recover after a serial line overflow",
+    "path": "application-source/gui_dev_v3/serial/line_buffer.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "29-35",
+    "lang": "python",
+    "summary": "If a partial message exceeded the buffer limit, the next read is discarded until a newline marks the end of the oversized message.",
+    "lines": [
+      [
+        "        incoming = data",
+        "Keep the new bytes as incoming data."
+      ],
+      [
+        "        if self._discarding:",
+        "Check whether an oversized line is being discarded."
+      ],
+      [
+        "            newline = incoming.find(b\"\\n\")",
+        "Find the next newline."
+      ],
+      [
+        "            if newline < 0:",
+        "Check whether recovery is possible in this read."
+      ],
+      [
+        "                return []",
+        "Discard the entire read when no newline exists."
+      ],
+      [
+        "            incoming = incoming[newline + 1:]",
+        "Keep only the bytes after the delimiter."
+      ],
+      [
+        "            self._discarding = False",
+        "Resume normal line processing."
+      ]
+    ],
+    "concept": "A newline is a recovery boundary, not a USB packet boundary."
+  },
+  {
+    "id": "current-storage-replace",
+    "level": "CURRENT APPLICATION",
+    "name": "Write receiver JSON through a staged file",
+    "path": "application-source/gui_dev_v3/rx/receiver_storage.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "96-107",
+    "lang": "python",
+    "summary": "The receiver refuses to replace symbolic links and uses a staged write followed by os.replace, with cleanup in a finally block.",
+    "lines": [
+      [
+        "def write_json(target: Path, data: object) -> None:",
+        "Expose the JSON write operation."
+      ],
+      [
+        "    if target.is_symlink():",
+        "Reject a symbolic-link destination."
+      ],
+      [
+        "        raise ReceiverStorageError(f\"Refusing to replace a symbolic link: {target}\")",
+        "Report the refusal explicitly."
+      ],
+      [
+        "    _write_bytes(target, _json_bytes(data))",
+        "Serialize JSON and pass bytes to the storage primitive."
+      ],
+      [
+        "",
+        "Separate the public operation from byte-level writing."
+      ],
+      [
+        "",
+        "Blank source line separating functions."
+      ],
+      [
+        "def _write_bytes(target: Path, data: bytes) -> None:",
+        "Define the byte-write helper."
+      ],
+      [
+        "    staged = _stage(target, data)",
+        "Create a staged file."
+      ],
+      [
+        "    try:",
+        "Enter the protected replacement operation."
+      ],
+      [
+        "        os.replace(staged, target)",
+        "Replace the target with the staged file."
+      ],
+      [
+        "    finally:",
+        "Ensure cleanup after success or failure."
+      ],
+      [
+        "        _remove_temporary(staged)",
+        "Remove the staged path if it remains."
+      ]
+    ],
+    "concept": "Optical validation and filesystem persistence are separate concerns."
+  }
+]);

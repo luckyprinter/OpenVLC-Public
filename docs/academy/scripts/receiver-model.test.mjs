@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {crc16} from '../src/transferModel.js';
+import {sampleParts,batchReference,newBatch,acceptPart,newSerialState,feedSerial} from '../src/receiverModel.js';
+test('out-of-order parts and exact duplicates reconstruct the same file',()=>{let s=newBatch();s=acceptPart(s,sampleParts[2]);s=acceptPart(s,sampleParts[2]);assert.equal(s.parts.size,1);assert.match(s.status,/Identical/);s=acceptPart(s,sampleParts[0]);s=acceptPart(s,sampleParts[1]);assert.deepEqual(s.result,batchReference);assert.equal(crc16(s.result),sampleParts[0].fullCrc);});
+test('conflicts, corrupt part CRC and metadata mismatch discard incomplete group',()=>{const a=sampleParts[0],b=sampleParts[1];const bytes=a.bytes.slice();bytes[0]^=1;let s=acceptPart(newBatch(),a);assert.equal(acceptPart(s,{...a,bytes,partCrc:crc16(bytes)}).parts.size,0);assert.equal(acceptPart(s,{...a,bytes}).parts.size,0);assert.equal(acceptPart(s,{...b,count:4}).parts.size,0);});
+test('final CRC and out-of-range indices are rejected',()=>{let s=newBatch();for(const p of sampleParts)s=acceptPart(s,{...p,fullCrc:0});assert.equal(s.result,null);assert.match(s.status,/Whole-file CRC failed/);assert.equal(acceptPart(newBatch(),{...sampleParts[0],index:0}).parts.size,0);});
+const e=s=>new TextEncoder().encode(s);
+test('partial serial reads and multiple lines preserve message boundaries',()=>{let s=feedSerial(newSerialState(),e('RX_'));assert.equal(s.lines.length,0);s=feedSerial(s,e('OK\nACK\n'));assert.deepEqual(s.lines,['RX_OK','ACK']);assert.equal(s.pending.length,0);});
+test('oversize messages are discarded until newline then clean messages resume',()=>{let s=feedSerial(newSerialState(),e('1234567890123'));assert.equal(s.overflow,1);assert.ok(s.discarding);s=feedSerial(s,e('ignored\nACK\n'));assert.equal(s.discarding,false);assert.deepEqual(s.lines,['ACK']);});

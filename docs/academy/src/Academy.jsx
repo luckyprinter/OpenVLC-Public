@@ -15,6 +15,7 @@ import {ErrorBoundary} from './ErrorBoundary.jsx';
 import {ResumeCard,ProgressMeter} from './LearningDashboard.jsx';
 import {readProgress,writeProgress,validLessonIndex} from './progressModel.js';
 const LearningDashboard = React.lazy(() => import('./LearningDashboard.jsx'));
+const ReceiverLab = React.lazy(() => import('./ReceiverLab.jsx'));
 const CurrentSource = React.lazy(() => import('./CurrentSource.jsx'));
 const Workshop = React.lazy(() => import('./Workshop.jsx'));
 const SearchPage = React.lazy(() => import('./SearchPage.jsx'));
@@ -281,7 +282,7 @@ const navigation = [
 
 function readRoute(){
  const [page,selection,lesson]=window.location.hash.slice(1).split('/');
- if(page==='foundations'||page==='workshop'||page==='progress') return {view:page};
+ if(page==='foundations'||page==='workshop'||page==='progress'||page==='receiver') return {view:page};
  if(['journey','atlas','search','deepdive','source'].includes(page)) {
   let decoded;try{decoded=selection?decodeURIComponent(selection):undefined;}catch{decoded=undefined;}
   return {view:page,selection:decoded};
@@ -295,7 +296,7 @@ function readRoute(){
 export default function Academy(){
  const [route,setRoute]=useState(readRoute);
  const {view,selection,lessonIndex}=route;
- React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',code:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
+ React.useEffect(()=>{const titles={home:'Data carried by light',paths:'Learning paths',path:paths.find(p=>p.id===selection)?.title,foundations:'Foundations',journey:'Signal journey',atlas:'Application atlas',lab:'Transfer lab',code:'Code studio',deepdive:'Source deep dive',search:'Search',source:'Verified source reader',workshop:'Operator workshop',receiver:'Receiver engineering lab',progress:'My learning',practice:'Practice'};document.title=(titles[view]||'Academy')+' | OpenVLC Academy';},[view,selection]);
  const [menu,setMenu]=useState(false);
  const reduceMotion=useReducedMotion();
  const main=React.useRef(null);
@@ -344,6 +345,7 @@ export default function Academy(){
    {view==='deepdive'&&<React.Suspense fallback={<div className="deep-dive-loading" role="status">Loading the pinned repository index…</div>}><DeepDive onOpenCode={openCode} initialPath={selection}/></React.Suspense>}
    {view==='search'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading search index…</p>}><SearchPage initialScope={selection}/></React.Suspense>}
    {view==='source'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading source reader…</p>}><CurrentSource path={selection}/></React.Suspense>}
+   {view==='receiver'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading receiver engineering lab…</p>}><ReceiverLab/></React.Suspense>}
    {view==='workshop'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading operator workshop…</p>}><Workshop/></React.Suspense>}
    {view==='practice'&&<PracticePage openPath={openPath} onOpenCode={openCode}/>}
    {view==='progress'&&<React.Suspense fallback={<p role="status" className="deep-dive-loading">Loading learning dashboard…</p>}><LearningDashboard/></React.Suspense>}

@@ -427,3 +427,19 @@
   .stage-rail button { min-height: 48px; padding: .35rem; }
   .stage-rail button b { font-size: .8125rem; }
 }
+
+/* Audit remediation: readable controls, scalable source text, and recovery states. */
+.academy-shell :is(.trace-tabs,.atlas-main-tabs,.source-map-tabs,.stage-actions) button {
+ min-height: 44px; font-size: .8125rem; padding-inline: .75rem;
+}
+.academy-shell :is(.deep-symbol-list>button,.deep-file-list>button,.atlas-setting-list>button) { min-height: 44px; }
+.academy-shell :is(.deep-symbol-list>button>b,.deep-source-viewer>pre,.deep-symbol-detail pre) { font-size: .8125rem; }
+.academy-shell :is(.deep-symbol-detail p,.deep-source-viewer p,.atlas-detail-body,.trace-copy p,.trace-note) { font-size: .9375rem; line-height: 1.65; }
+.academy-shell :is(.deep-symbol-range,.deep-source-head,.deep-symbol-detail>a,.deep-symbol-detail>small) {font-size:.75rem;}
+.academy-error {max-width: 48rem; margin: 3rem auto; padding: 1.5rem; color: var(--ink,#20242b);}
+.academy-error :is(button,a),.source-retry {display:inline-flex;align-items:center;min-height:44px;padding:.5rem .9rem;margin:.5rem;border:1px solid currentColor;border-radius:.4rem;background:transparent;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;}
+@media(max-width:720px){
+ .academy-shell .stage-actions {flex-wrap:wrap;}
+ .academy-shell .stage-actions button {flex:1 1 42%;white-space:normal;}
+ .academy-shell .deep-symbol-list>button>b {white-space:normal;overflow-wrap:anywhere;}
+}

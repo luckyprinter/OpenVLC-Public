@@ -115,6 +115,8 @@ export default function DeepDive({onOpenCode,codeLessons}) {
  const [symbolQuery,setSymbolQuery]=useState('');
  const [activeSymbolLine,setActiveSymbolLine]=useState(null);
  const [source,setSource]=useState(null);
+ const [attempt,setAttempt]=useState(0);
+ const cache=React.useRef(new Map());
  const fileSearch=React.useRef(null);
  const fileHeading=React.useRef(null);
  const symbolHeading=React.useRef(null);
@@ -137,14 +139,17 @@ export default function DeepDive({onOpenCode,codeLessons}) {
  const sourceFile=activeSymbol?current:null;
  useEffect(()=>{
   if(!sourceFile) return;
+  const cached=cache.current.get(sourceFile.path);
+  if(cached!==undefined){setSource({path:sourceFile.path,value:cached,status:'ready'});return;}
+  setSource({path:sourceFile.path,status:'loading'});
   const request=new AbortController();
   fetchSource(sourceFile,request.signal).then(value=>{
-   if(!request.signal.aborted) setSource({path:sourceFile.path,value,status:'ready'});
+   if(!request.signal.aborted){cache.current.set(sourceFile.path,value);setSource({path:sourceFile.path,value,status:'ready'});}
   }).catch(()=>{
    if(!request.signal.aborted) setSource({path:sourceFile.path,status:'error'});
   });
   return ()=>request.abort();
- },[sourceFile]);
+ },[sourceFile,attempt]);
  const sourceStatus=source?.path===current?.path?source?.status??'loading':'loading';
  const activeSourceLines=activeSymbol&&sourceStatus==='ready'
   ?source.value.split('\n').slice(activeSymbol.line-1,activeSymbol.endLine||activeSymbol.line)
@@ -204,7 +209,7 @@ export default function DeepDive({onOpenCode,codeLessons}) {
           {sourceStatus==='ready'?(
            <pre tabIndex={0} aria-label={'Source excerpt for '+activeSymbol.name}>{activeSourceLines.map((line,i)=><span key={i} className={i===0?'source-focus':''}><i>{activeSymbol.line+i}</i>{line||' '}</span>)}</pre>
           ):(
-           <p>{sourceStatus==='loading'?'Loading the selected function from the pinned public repository…':'The source excerpt could not be loaded. Use the immutable GitHub link above to inspect it.'}</p>
+           <div><p>{sourceStatus==='loading'?'Loading the selected function from the pinned public repository…':'The source excerpt could not be loaded. Use the immutable GitHub link above to inspect it.'}</p>{sourceStatus==='error'&&<button className="source-retry" onClick={()=>setAttempt(value=>value+1)}>Retry source request</button>}</div>
           )}
          </div>
         </div>

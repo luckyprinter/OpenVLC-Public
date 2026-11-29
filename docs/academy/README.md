@@ -41,3 +41,11 @@ The visual test command expects Chromium installed through `npx playwright insta
 ## Deployment
 
 The public [Academy on GitHub Pages](https://luckyprinter.github.io/lifi/academy/) serves the same build as the [hosted Academy](https://openvlc-academy-preview.awareclock514.chatgpt.site). It is published from the `academy/` directory of `luckyprinter/lifi`'s `gh-pages` branch. The Academy workflow builds and tests the in-repository copy.
+
+## Audit hardening and release policy
+
+The integrated Academy is the proposed canonical source. Connect public and preview destinations to a verified build from this checkout before declaring them synchronized. The lesson pin is intentionally unchanged until the current application and firmware changes have been reviewed against every excerpt.
+
+The website processes selected transfer-lab files locally; it stores learning progress in local storage and fetches public pinned source files and external font resources. It does not require an account or a server-side upload endpoint.
+
+See [audit gate](docs/AUDIT-GATE.md) for the Agency Agents review policy and remaining acceptance checks.

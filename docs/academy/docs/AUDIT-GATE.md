@@ -1,0 +1,28 @@
+# Agency Agents quality gate
+
+Agency definitions consulted at https://github.com/msitarzewski/agency-agents/tree/8ae6164602c95ca78828b148b9052460ee426885:
+- engineering/engineering-code-reviewer.md
+- engineering/engineering-frontend-developer.md
+- engineering/engineering-backend-architect.md
+- engineering/engineering-devops-automator.md
+- testing/testing-accessibility-auditor.md
+- testing/testing-reality-checker.md
+
+These definitions guide implementation; they are not evidence of independently executed agents.
+
+## P0: release blockers
+- Confirm canonical build and exact public/preview deployment commit.
+- Run npm ci, npm test, npm run test:source -- ../.., npm run build, and npm run test:visual.
+- Audit dependencies and actual deployed security headers; inspect browser errors and screenshots.
+- Review changed application code against the immutable teaching snapshot; do not move the source pin without matching excerpts and regenerating the complete index.
+
+## P1: acceptance
+- Keyboard and screen-reader testing, automated WCAG checks, zoom and target size review.
+- Mobile and desktop Core Web Vitals, compressed bundle budget, cross-browser checks.
+- Student usability study and technical/academic peer review.
+
+## P2: expansion
+- Connected application walkthroughs, hardware modeling, graph/data provenance, and advanced code exploration.
+- Preserve beginner route and simulation/measurement distinction.
+
+Status: NEEDS WORK until evidence supports release. Do not claim a score or successful build from the existence of tests.

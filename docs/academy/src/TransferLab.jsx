@@ -270,7 +270,8 @@ export default function TransferLab({ guided = false, onOpenCode }) {
                 </select>
               </label>
             </div>
-            <p className="transfer-small">{scenario === 'clean' ? 'Every frame arrives intact.' : `Chunk ${targetedIndex} is affected on its first transmission only.`}</p>
+            <p className="transfer-small">Files stay in this browser; this teaching lab does not upload your selected file. Use a non-sensitive sample if you prefer.</p>
+             <p className="transfer-small">{scenario === 'clean' ? 'Every frame arrives intact.' : `Chunk ${targetedIndex} is affected on its first transmission only.`}</p>
             <div className="transfer-buttons">
               <button className="transfer-primary" type="button" onClick={() => send(false)} disabled={reading || roundFinished}>
                 {nextFrame?.notice ? 'Send notice' : 'Send next chunk'}

@@ -542,3 +542,14 @@
 .practice-result-list>div{flex-wrap:wrap;gap:.5rem}.practice-review-link,.practice-last button{border:1px solid var(--line-strong);border-radius:.4rem;padding:.4rem .65rem;background:var(--panel);color:var(--ink);cursor:pointer}
 .practice-last{padding:.8rem;border:1px solid var(--line);background:var(--recess);border-radius:.5rem;margin:.9rem 0;font-size:.875rem}.practice-last>div{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
 .practice-feedback>b:focus,.practice-results h3:focus,.code-practice-lab h4:focus{outline:2px solid var(--amber);outline-offset:4px}
+
+/* Screenshot-driven practice result layout: buttons must not occupy the ordinal column. */
+.practice-section{align-items:start;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,5rem)}
+.code-practice-lab{min-width:0}
+.practice-result-list>div{grid-template-columns:24px minmax(0,1fr) auto;align-items:start;gap:.4rem .65rem;padding:.7rem}
+.practice-result-list>div>b{font-size:.875rem;line-height:1.5;overflow-wrap:anywhere;color:var(--ink)}
+.practice-result-list>div>span,.practice-result-list>div>small{font-size:.7rem;line-height:1.5}
+.practice-result-list .practice-review-link{grid-column:2/-1;justify-self:start;min-width:130px;max-width:100%;white-space:normal;text-align:center}
+.practice-scenario{font-size:.9375rem;line-height:1.65}
+@media(max-width:950px){.practice-section{grid-template-columns:minmax(0,1fr);align-items:start}}
+@media(max-width:720px){.practice-page{padding-top:1.15rem;gap:1rem}.practice-section .section-kicker{margin-bottom:1rem}.practice-page h2{font-size:clamp(2rem,8vw,3rem)}.practice-page .section-intro{margin-top:.7rem}.practice-result-list>div{grid-template-columns:20px minmax(0,1fr)}.practice-result-list>div>small{grid-column:2}.practice-result-list .practice-review-link{grid-column:2;min-width:0;width:100%;justify-self:stretch}}

@@ -1,0 +1,22 @@
+.receiver-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}.receiver-hero{display:flex;gap:clamp(.4rem,3vw,1.5rem);align-items:center;justify-content:space-between;background:var(--recess);border:1px solid var(--line);border-radius:.8rem;padding:1rem;margin:1.5rem 0}.receiver-hero>div{flex:1;min-width:0;display:grid;gap:.35rem;padding:.6rem;color:var(--ink)}.receiver-hero>svg,.receiver-hero>div>svg{color:var(--amber);flex-shrink:0}.receiver-hero span{font-size:.85rem;color:var(--muted)}.receiver-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin:1rem 0}.receiver-slots>div{display:grid;gap:.45rem;min-width:0;padding:.65rem;background:var(--recess);border:1px solid var(--line);border-radius:.5rem}.receiver-slots .is-stored{border-color:var(--success);box-shadow:inset 0 3px var(--success)}.receiver-slots small,.receiver-slots span{color:var(--muted);font-size:.75rem}.receiver-slots strong{font:.85rem var(--mono);overflow-wrap:anywhere;color:var(--ink)}.receiver-slots button{padding:.5rem;white-space:normal;font-size:.8rem}.receiver-controls{display:flex;gap:.5rem;flex-wrap:wrap}.receiver-controls button{flex:1 1 130px}.receiver-result{display:grid;gap:.4rem;padding:1rem;margin:1rem 0;border:1px solid var(--line-strong);border-radius:.5rem;background:var(--recess);color:var(--ink)}.receiver-result span{color:var(--muted);font-size:.9rem}.receiver-result code{overflow-wrap:anywhere;color:var(--ink)}.receiver-read-buttons{display:grid;gap:.45rem}.receiver-read-buttons button{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;text-align:left}.receiver-read-buttons code{font-size:.8rem;color:var(--muted)}.receiver-terminal{background:var(--recess);border:1px solid var(--line);padding:1rem;border-radius:.5rem;min-height:100px;margin:1rem 0}.receiver-terminal h3{margin:0;font:650 1rem var(--display)}.receiver-terminal ol{margin:0;padding-left:1.3rem}.receiver-next{margin-top:1rem}.receiver-next>a.reading-secondary{display:inline-flex;align-items:center;min-height:44px;margin-top:.5rem}.receiver-lab button:disabled{opacity:1;color:var(--dim);background:var(--panel3);border-style:dashed;cursor:not-allowed}
+@media(max-width:860px){.receiver-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:460px){.receiver-slots{grid-template-columns:minmax(0,1fr)}.receiver-slots>div{grid-template-columns:1fr 1fr;align-items:center}.receiver-slots button{grid-column:2;grid-row:1/3}.receiver-hero{flex-direction:column;align-items:stretch}.receiver-hero>div{grid-template-columns:28px minmax(0,1fr);gap:.3rem .6rem}.receiver-hero>div span{grid-column:2}.receiver-hero>svg{align-self:center;transform:rotate(90deg)}}
+.receiver-lab>header p{max-width:65ch}
+.receiver-lab .receiver-hero{margin:1rem 0;padding:.6rem .9rem}
+.receiver-byte-track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:.7rem 0}
+.receiver-byte-track span{min-height:29px;display:grid;place-items:center;border:1px solid var(--line);border-radius:3px;background:var(--recess);font:.72rem var(--mono);color:var(--dim)}
+.receiver-byte-track span.filled{background:var(--accent-surface);border-color:var(--accent-line);color:var(--amber)}
+@media(max-width:620px){
+ .receiver-lab{padding-top:1.25rem}
+ .receiver-lab>header h1{font-size:clamp(2.25rem,9.5vw,3.4rem)}
+ .receiver-lab>header p{margin:.5rem 0;line-height:1.5}
+ .receiver-lab .receiver-hero{flex-direction:row;align-items:stretch;gap:.2rem;padding:.5rem;margin:.8rem 0}
+ .receiver-lab .receiver-hero>div{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:.25rem;padding:.15rem;font-size:.7rem;line-height:1.25}
+ .receiver-lab .receiver-hero>div span{display:none}
+ .receiver-lab .receiver-hero>svg{width:14px;transform:none}
+ .receiver-lab .receiver-hero>div svg{width:20px;height:20px}
+ .receiver-lab .workshop-console h2{margin:.55rem 0;font-size:1.35rem}
+ .receiver-lab .workshop-console p{line-height:1.5;margin:.5rem 0}
+ .receiver-lab .receiver-slots{margin:.65rem 0}
+ .receiver-lab .receiver-slots>div{padding:.45rem .6rem}
+ .receiver-byte-track{grid-template-columns:repeat(6,minmax(0,1fr))}
+}

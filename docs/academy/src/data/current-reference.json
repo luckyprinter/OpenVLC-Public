@@ -1,0 +1,844 @@
+{
+  "oldRef": "411f183a8592d8285118f613bb4909c5bbd9d3cc",
+  "currentRef": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+  "scope": [
+    "application-source/",
+    "firmware/"
+  ],
+  "files": [
+    {
+      "path": "application-source/gui_dev_v3/__init__.py",
+      "status": "changed",
+      "blob": "330174eaa22c4a3a7fecb2ae51f31f0d5f9badf0",
+      "bytes": 289
+    },
+    {
+      "path": "application-source/gui_dev_v3/APP_GUIDE.md",
+      "status": "added",
+      "blob": "ffec366c89b31dae92a37e988baef944b4122a14",
+      "bytes": 24006
+    },
+    {
+      "path": "application-source/gui_dev_v3/app_state.py",
+      "status": "changed",
+      "blob": "904b19e67f777c622041f4c9928e3963b01a456b",
+      "bytes": 20347
+    },
+    {
+      "path": "application-source/gui_dev_v3/app.py",
+      "status": "changed",
+      "blob": "63fb3159f776fba7fe006d1fbaafccb8642508ba",
+      "bytes": 20150
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/FiraCode-OFL.txt",
+      "status": "added",
+      "blob": "8190d0c2ab742b320a8ea665dc3261a20c569098",
+      "bytes": 4390
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/FiraCode-Regular.ttf",
+      "status": "unchanged",
+      "blob": "83f2b3875f734f135154f18bb4f13d4075186927",
+      "bytes": 260364
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/Inter-OFL.txt",
+      "status": "added",
+      "blob": "9b2ca37b3ffc77391d8b2ebef4a974ef32bf46ea",
+      "bytes": 4380
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/Inter-Regular.ttf",
+      "status": "changed",
+      "blob": "b7aaca8de1fe458399e17311d35d543a1fa2f984",
+      "bytes": 411640
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/JetBrainsMono-OFL.txt",
+      "status": "added",
+      "blob": "23a3dca4cc93af62900d5950f8e90e96090ce680",
+      "bytes": 4398
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/JetBrainsMono-Regular.ttf",
+      "status": "unchanged",
+      "blob": "711830ede02a366f8b99f88e52f3148405e67eaf",
+      "bytes": 270224
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/PlusJakartaSans-OFL.txt",
+      "status": "added",
+      "blob": "cd444675c2836662f94e266a2e5a0d40198e3ae7",
+      "bytes": 4401
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/PlusJakartaSans-Regular.ttf",
+      "status": "unchanged",
+      "blob": "cb874458c3911fcb7a12da70f66e4154863c9841",
+      "bytes": 128972
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/SpaceMono-OFL.txt",
+      "status": "added",
+      "blob": "389d65c1c36da708eef0b4c0fe6fc1a6230e1f6b",
+      "bytes": 4391
+    },
+    {
+      "path": "application-source/gui_dev_v3/assets/fonts/SpaceMono-Regular.ttf",
+      "status": "unchanged",
+      "blob": "1cfa3653dc8ddb7aa9f4ef1c9c581e9516137e6e",
+      "bytes": 99356
+    },
+    {
+      "path": "application-source/gui_dev_v3/codemap.md",
+      "status": "changed",
+      "blob": "c9012ee5fb002efad7ac5b59e3c92a0359bc0aa1",
+      "bytes": 2242
+    },
+    {
+      "path": "application-source/gui_dev_v3/connection_status.py",
+      "status": "added",
+      "blob": "82ffb735c9898a0c9377c649611c04e9f7405a0a",
+      "bytes": 2230
+    },
+    {
+      "path": "application-source/gui_dev_v3/data/__init__.py",
+      "status": "unchanged",
+      "blob": "0a618519d33a251b6ddd669367aa35428ff3e87d",
+      "bytes": 877
+    },
+    {
+      "path": "application-source/gui_dev_v3/data/codemap.md",
+      "status": "changed",
+      "blob": "65968c76839c1086ee2b5b09d36087d84a94ac80",
+      "bytes": 1930
+    },
+    {
+      "path": "application-source/gui_dev_v3/data/experiments.db",
+      "status": "unchanged",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0
+    },
+    {
+      "path": "application-source/gui_dev_v3/data/records.py",
+      "status": "changed",
+      "blob": "f6ea4620eb1bcbbbca3b7d1be227658c6f547d48",
+      "bytes": 17258
+    },
+    {
+      "path": "application-source/gui_dev_v3/data/session.py",
+      "status": "changed",
+      "blob": "44db394d66f040d27b05267b0cae37518deaece2",
+      "bytes": 7515
+    },
+    {
+      "path": "application-source/gui_dev_v3/data/status.py",
+      "status": "changed",
+      "blob": "88dfcd3e2cf9fbc61a086652f48b0ce33c489030",
+      "bytes": 3545
+    },
+    {
+      "path": "application-source/gui_dev_v3/diagnostics.py",
+      "status": "added",
+      "blob": "1183e87d3d7c9b7adb7d929ac71baee6c6394e19",
+      "bytes": 11868
+    },
+    {
+      "path": "application-source/gui_dev_v3/logger.py",
+      "status": "changed",
+      "blob": "707389b595e1b84aa39e4b19f176245170eab6dd",
+      "bytes": 2524
+    },
+    {
+      "path": "application-source/gui_dev_v3/logic/__init__.py",
+      "status": "unchanged",
+      "blob": "1658ad58dd88eb4ae691ec7853b1666ca771e5a7",
+      "bytes": 38
+    },
+    {
+      "path": "application-source/gui_dev_v3/logic/batch_assembler.py",
+      "status": "added",
+      "blob": "3788f2655fdb544b9f89450ba7b1f01efaa42fcf",
+      "bytes": 7836
+    },
+    {
+      "path": "application-source/gui_dev_v3/logic/ber_bridge.py",
+      "status": "changed",
+      "blob": "0601a5ad62c822ebfeeea17ac49395823269e4d5",
+      "bytes": 10388
+    },
+    {
+      "path": "application-source/gui_dev_v3/logic/codemap.md",
+      "status": "changed",
+      "blob": "f7840e942843b5c506397ce454c6081222b7ae70",
+      "bytes": 1484
+    },
+    {
+      "path": "application-source/gui_dev_v3/mock_data.py",
+      "status": "removed",
+      "blob": "9a05cbc7ef1a3b9cec37048ef08e2a84f475456f",
+      "bytes": 5529
+    },
+    {
+      "path": "application-source/gui_dev_v3/models.py",
+      "status": "changed",
+      "blob": "b9470fc0999d889d5ad14734f9a217a0ed619b07",
+      "bytes": 3103
+    },
+    {
+      "path": "application-source/gui_dev_v3/navigation.py",
+      "status": "unchanged",
+      "blob": "95c86e09dba3573b077a3b43f702bf893859ca34",
+      "bytes": 566
+    },
+    {
+      "path": "application-source/gui_dev_v3/patch_dashboard.py",
+      "status": "unchanged",
+      "blob": "c0ea4b3518cca9f45b9ec8d12b24d6942fefb78d",
+      "bytes": 6176
+    },
+    {
+      "path": "application-source/gui_dev_v3/runtime_paths.py",
+      "status": "added",
+      "blob": "f19d34e8585e4e7184a2eb6dfdcd98f68bd6f1e5",
+      "bytes": 2159
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/__init__.py",
+      "status": "unchanged",
+      "blob": "1e99a4ad40e39318424f06ed54867ebd9a27c64b",
+      "bytes": 41
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/backends/__init__.py",
+      "status": "unchanged",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/backends/codemap.md",
+      "status": "changed",
+      "blob": "56d1f47a41bbbd702389116b8adbceb8da691d75",
+      "bytes": 860
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/backends/physical.py",
+      "status": "changed",
+      "blob": "220bedf974fa2487e9c505c650c02ba8bdf29aa1",
+      "bytes": 87550
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/backends/simulation.py",
+      "status": "changed",
+      "blob": "fd2acd2efbb4da7533247e667fbbd52ed2b5b901",
+      "bytes": 36658
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/ber_analyzer_page.py",
+      "status": "changed",
+      "blob": "f154092a172aad754fab1906b6209727c1203a3e",
+      "bytes": 10968
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/codemap.md",
+      "status": "changed",
+      "blob": "e868b911f80628c18921ca518f689f5d3af7e569",
+      "bytes": 2514
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/dashboard.py",
+      "status": "changed",
+      "blob": "516c414255cc463ef61730bc4a2f20ed3d7e5dee",
+      "bytes": 16308
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/experiment_store.py",
+      "status": "changed",
+      "blob": "15b3cb404402877846bdce2e12de5d364c8f0a71",
+      "bytes": 6144
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/experiments_page.py",
+      "status": "changed",
+      "blob": "32819e894125b7002398d82ba65992a2555c45c0",
+      "bytes": 14337
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/export_page.py",
+      "status": "changed",
+      "blob": "467f5f331a9f6d8bf1baea75b60de605401e0fff",
+      "bytes": 41427
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/inspect_page.py",
+      "status": "changed",
+      "blob": "a8c1759b0785760bb18c8ca0ad526a7b73e61af2",
+      "bytes": 27639
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/placeholders.py",
+      "status": "changed",
+      "blob": "fdb2679e1030570b602a60aebcb641c2eeccd6fb",
+      "bytes": 2840
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/receive_page.py",
+      "status": "changed",
+      "blob": "01a5bc3182be7e72444af5141eda813f3e148613",
+      "bytes": 11920
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/receiver_storage.py",
+      "status": "added",
+      "blob": "65dc636ef3dbec639c78ffd0360323d164bfbee4",
+      "bytes": 9519
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/settings.py",
+      "status": "changed",
+      "blob": "4fc8c782a75299ed45a11a0a4aa44d849a5875d4",
+      "bytes": 30212
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/shell.py",
+      "status": "changed",
+      "blob": "666c992ebde54b9d803996d1e08ea9090d3cc8e6",
+      "bytes": 16978
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/signal_page.py",
+      "status": "changed",
+      "blob": "418715fc3cae6fe49a03cfc7cb2636adb621a3e5",
+      "bytes": 35083
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/signal_widgets.py",
+      "status": "changed",
+      "blob": "5bf88c4d673d150f62934ca75acc56139fdda395",
+      "bytes": 43344
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/study_data_page.py",
+      "status": "changed",
+      "blob": "db24abefbf2bb5152b1eac0d30f0284e27776a36",
+      "bytes": 1528
+    },
+    {
+      "path": "application-source/gui_dev_v3/rx/table_builder_page.py",
+      "status": "changed",
+      "blob": "74d239a1b218d4251fd3bf7217e18b251e22735e",
+      "bytes": 31115
+    },
+    {
+      "path": "application-source/gui_dev_v3/serial/__init__.py",
+      "status": "unchanged",
+      "blob": "851d618115038f7fadbb1f72cfe43fee352322e1",
+      "bytes": 893
+    },
+    {
+      "path": "application-source/gui_dev_v3/serial/codemap.md",
+      "status": "changed",
+      "blob": "79eba8f97d2519031b16d3551400f45dc0655ae1",
+      "bytes": 3343
+    },
+    {
+      "path": "application-source/gui_dev_v3/serial/controllers.py",
+      "status": "changed",
+      "blob": "c25549b9926d77654adb619b24fceb5e79719827",
+      "bytes": 40660
+    },
+    {
+      "path": "application-source/gui_dev_v3/serial/detection.py",
+      "status": "changed",
+      "blob": "464e3928ce924ce9f5efb1dc85c490f3def41816",
+      "bytes": 7004
+    },
+    {
+      "path": "application-source/gui_dev_v3/serial/line_buffer.py",
+      "status": "added",
+      "blob": "fe589ec18f8e2fbff404d62d3873ede49bd54dc4",
+      "bytes": 1730
+    },
+    {
+      "path": "application-source/gui_dev_v3/serial/session.py",
+      "status": "changed",
+      "blob": "c300bee44b5a3d1cdf638e493649b29e96f9f822",
+      "bytes": 15553
+    },
+    {
+      "path": "application-source/gui_dev_v3/serial/transfer_plan.py",
+      "status": "added",
+      "blob": "ace22d053ad367ba482f0137903572b67eb32072",
+      "bytes": 749
+    },
+    {
+      "path": "application-source/gui_dev_v3/settings_store.py",
+      "status": "changed",
+      "blob": "b736752d35c7faf6d8248236b39ac13a13c817c7",
+      "bytes": 7828
+    },
+    {
+      "path": "application-source/gui_dev_v3/settings.py",
+      "status": "changed",
+      "blob": "44375464baeaf6a613d6230218c47e3c8a727676",
+      "bytes": 35104
+    },
+    {
+      "path": "application-source/gui_dev_v3/theme.py",
+      "status": "changed",
+      "blob": "f1abc8b52ff2ab7c42cf1a8a85c0a5b5485110d1",
+      "bytes": 33709
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx_app_state.py",
+      "status": "changed",
+      "blob": "c9c2e290e3c0122098170e13e2e5cedced143923",
+      "bytes": 13871
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx_app_state.py.patch",
+      "status": "removed",
+      "blob": "602755dc5090346fbda69a4b1800850d6bef6362",
+      "bytes": 926
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx_mock_data.py",
+      "status": "removed",
+      "blob": "06655297a2abb1640428381639886937bac57840",
+      "bytes": 2012
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/__init__.py",
+      "status": "unchanged",
+      "blob": "f1f7e2f4d5fb7588d1179617756e3ad6fba338b7",
+      "bytes": 62
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/backends/__init__.py",
+      "status": "unchanged",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/backends/codemap.md",
+      "status": "changed",
+      "blob": "0d3bf5a21172e12d3f1d88169586ca31bded2807",
+      "bytes": 826
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/backends/physical.py",
+      "status": "changed",
+      "blob": "94458543e3286ce87055f67c4e99d31cea39c823",
+      "bytes": 31535
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/backends/simulation.py",
+      "status": "changed",
+      "blob": "e259858996191df9929c9c0435fe86c2ba5bde2f",
+      "bytes": 13181
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/codemap.md",
+      "status": "changed",
+      "blob": "59a2adc0c7a397f36f3fb5a13150f01a8480d1fe",
+      "bytes": 2105
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/dashboard.py",
+      "status": "changed",
+      "blob": "2689a269be9bf1034dc268f878c4c75589b3f584",
+      "bytes": 28793
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/file_manager_page.py",
+      "status": "changed",
+      "blob": "2a5de471e4cdfb72d3c54ad9b0557a7a82e8d471",
+      "bytes": 13525
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/navigation.py",
+      "status": "unchanged",
+      "blob": "2b5f403171882c7d6d1d774b8f865484d73d4676",
+      "bytes": 362
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/placeholders.py",
+      "status": "changed",
+      "blob": "82db99fef8e9a7753a6f90178af08b9c698f81bb",
+      "bytes": 23791
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/settings.py",
+      "status": "changed",
+      "blob": "c9e47847a3110ea0599e6cbe6ad109c6f5981753",
+      "bytes": 24851
+    },
+    {
+      "path": "application-source/gui_dev_v3/tx/shell.py",
+      "status": "changed",
+      "blob": "dc56bc5109bc7a036bd10634670dd7c81f38cd59",
+      "bytes": 15516
+    },
+    {
+      "path": "application-source/gui_dev_v3/ui_foundation.py",
+      "status": "added",
+      "blob": "9b9afebd6d3e21f250cf0d5b7cc62d3647436c2c",
+      "bytes": 6068
+    },
+    {
+      "path": "application-source/gui_dev_v3/version.py",
+      "status": "changed",
+      "blob": "3277f64c2436c98236f1381685414535fc77b1a6",
+      "bytes": 18
+    },
+    {
+      "path": "application-source/gui_dev_v3/widgets.py",
+      "status": "unchanged",
+      "blob": "cd525c41b8ed7d430a9ce7d76005fcc21d0770a8",
+      "bytes": 15406
+    },
+    {
+      "path": "application-source/OpenVLC-v3.spec",
+      "status": "changed",
+      "blob": "d8b0c2ad99a4908a2d5ad32c62eebb5d46921d14",
+      "bytes": 3096
+    },
+    {
+      "path": "application-source/README.md",
+      "status": "changed",
+      "blob": "823fdce20b7158926b867762389446399dddd39b",
+      "bytes": 7072
+    },
+    {
+      "path": "application-source/requirements-build.txt",
+      "status": "added",
+      "blob": "7218ef4c845f992cad70e80b0d47535f61cef451",
+      "bytes": 44
+    },
+    {
+      "path": "application-source/requirements-dev.txt",
+      "status": "added",
+      "blob": "b539a4a18e5f0a8e50d01c250b64637ad942eafc",
+      "bytes": 34
+    },
+    {
+      "path": "application-source/requirements.txt",
+      "status": "changed",
+      "blob": "7eae36d49406219001d9feed0559a0dec52a3c6a",
+      "bytes": 78
+    },
+    {
+      "path": "application-source/run_v3.py",
+      "status": "unchanged",
+      "blob": "ee1792c07135d8b91035c7b05498a20e4a48b0b1",
+      "bytes": 259
+    },
+    {
+      "path": "application-source/tests/capture_ui_screenshots.py",
+      "status": "added",
+      "blob": "f74d04cf6a929517d6905c731c4a8e92ef5e8fa4",
+      "bytes": 18963
+    },
+    {
+      "path": "application-source/tests/test_application_smoke.py",
+      "status": "added",
+      "blob": "0a65000cdd8be7d9e0cb9d1f2762febbc57b9749",
+      "bytes": 2247
+    },
+    {
+      "path": "application-source/tests/test_batch_assembler.py",
+      "status": "added",
+      "blob": "aac4caa34d7e6ecb2ef0aeb6743184bdfe2c6e4d",
+      "bytes": 5097
+    },
+    {
+      "path": "application-source/tests/test_ber_bridge.py",
+      "status": "added",
+      "blob": "e0e7ae3796a586118420e42f775ee0a24ae4f14a",
+      "bytes": 3210
+    },
+    {
+      "path": "application-source/tests/test_data_records.py",
+      "status": "added",
+      "blob": "cab7930690e98969e0e1bb03bd373ef80cd1271f",
+      "bytes": 4978
+    },
+    {
+      "path": "application-source/tests/test_diagnostics.py",
+      "status": "added",
+      "blob": "55a65fe560f96abbb77aa2cbde705f49ece495f7",
+      "bytes": 4435
+    },
+    {
+      "path": "application-source/tests/test_experiment_store.py",
+      "status": "added",
+      "blob": "3a9aad10ab0f044c0ac7fec5edcdbffd08bd47a4",
+      "bytes": 5275
+    },
+    {
+      "path": "application-source/tests/test_export_storage.py",
+      "status": "added",
+      "blob": "e22e2b97025c645f78941679af5fe9abaa8f7110",
+      "bytes": 16617
+    },
+    {
+      "path": "application-source/tests/test_hardware_contract.py",
+      "status": "added",
+      "blob": "632b37c9d243ea86bafd241f0dab7301a4cbc982",
+      "bytes": 6710
+    },
+    {
+      "path": "application-source/tests/test_link_timing_contract.py",
+      "status": "added",
+      "blob": "0c783f8c9438dee9d849c22518110890b47d55f8",
+      "bytes": 1848
+    },
+    {
+      "path": "application-source/tests/test_method2_streaming.py",
+      "status": "added",
+      "blob": "c89b7dbb51a36b7e4e8125a44504a9f1597d3d41",
+      "bytes": 1334
+    },
+    {
+      "path": "application-source/tests/test_runtime_paths.py",
+      "status": "added",
+      "blob": "9191487515427ec7b3f8885f070d0dd03c7425c3",
+      "bytes": 6741
+    },
+    {
+      "path": "application-source/tests/test_rx_file_actions.py",
+      "status": "added",
+      "blob": "63e26a43bb38e047165c01fff91722bec7c80574",
+      "bytes": 2779
+    },
+    {
+      "path": "application-source/tests/test_rx_physical_backend.py",
+      "status": "added",
+      "blob": "667ecaed6e6b904cf70d2ab7d746615e4fddd32f",
+      "bytes": 41668
+    },
+    {
+      "path": "application-source/tests/test_serial_integration.py",
+      "status": "added",
+      "blob": "2116623bcdd156cd19f3f90554db20462af46049",
+      "bytes": 35381
+    },
+    {
+      "path": "application-source/tests/test_serial_line_buffer.py",
+      "status": "added",
+      "blob": "2d0035d27a0e39d41dafb7777d805eda6eaa4a53",
+      "bytes": 1481
+    },
+    {
+      "path": "application-source/tests/test_session_capture.py",
+      "status": "added",
+      "blob": "6f48ddef3d0ffcf21ca52760d5d765d3fc736507",
+      "bytes": 18455
+    },
+    {
+      "path": "application-source/tests/test_session_defaults.py",
+      "status": "added",
+      "blob": "3d604bdde8b9a656d09792d39335240f46c51bd0",
+      "bytes": 3070
+    },
+    {
+      "path": "application-source/tests/test_settings_store.py",
+      "status": "added",
+      "blob": "1c4ee60a5bfec11168dedae73c5b5f40112d34ba",
+      "bytes": 10315
+    },
+    {
+      "path": "application-source/tests/test_settings_ui_persistence.py",
+      "status": "added",
+      "blob": "1a60592b65852896c31163cc1c54bf24e3f53761",
+      "bytes": 3387
+    },
+    {
+      "path": "application-source/tests/test_simulation_mode.py",
+      "status": "added",
+      "blob": "0e3ea0c8b3cb88d9155d5eefe57f5d4638badbce",
+      "bytes": 10227
+    },
+    {
+      "path": "application-source/tests/test_transfer_plan.py",
+      "status": "added",
+      "blob": "5246e9e8586854b068ee41a8e02431ae256efeed",
+      "bytes": 6892
+    },
+    {
+      "path": "application-source/tests/test_tx_diagnostics.py",
+      "status": "added",
+      "blob": "97f54bfcde285d400bea30c623724d9b0d07b7d4",
+      "bytes": 1110
+    },
+    {
+      "path": "application-source/tests/test_tx_link_settings_apply.py",
+      "status": "added",
+      "blob": "5220ff18436b713a569c3b1aacd178325ba5453b",
+      "bytes": 3176
+    },
+    {
+      "path": "application-source/tests/test_tx_stream_protocol.py",
+      "status": "added",
+      "blob": "07889dbf08f1ad929a5142283f9f129f1f300c63",
+      "bytes": 6402
+    },
+    {
+      "path": "application-source/tests/test_ui_foundation.py",
+      "status": "added",
+      "blob": "8e6b3cf81c39c3fa0e5657985f2bd81e46e3f3e1",
+      "bytes": 2909
+    },
+    {
+      "path": "application-source/tests/test_ui_layout.py",
+      "status": "added",
+      "blob": "d3ffae425cb6ff394a4a0d85b6f915e76c2b7534",
+      "bytes": 35818
+    },
+    {
+      "path": "application-source/THIRD_PARTY_NOTICES.md",
+      "status": "added",
+      "blob": "dcf1f96070980d3337dd42aaf25bc4ff113ee701",
+      "bytes": 5215
+    },
+    {
+      "path": "application-source/third-party-licenses/pyserial-3.5/LICENSE.txt",
+      "status": "added",
+      "blob": "8920d4ee89b8e7ad5ea54eb91d48e33473c3a9a1",
+      "bytes": 1885
+    },
+    {
+      "path": "application-source/third-party-licenses/qt-for-python-6.10.1/GPL-2.0-only.txt",
+      "status": "added",
+      "blob": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+      "bytes": 18092
+    },
+    {
+      "path": "application-source/third-party-licenses/qt-for-python-6.10.1/GPL-3.0-only.txt",
+      "status": "added",
+      "blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "bytes": 35147
+    },
+    {
+      "path": "application-source/third-party-licenses/qt-for-python-6.10.1/LGPL-3.0-only.txt",
+      "status": "added",
+      "blob": "65c5ca88a67c30becee01c5a8816d964b03862f9",
+      "bytes": 7651
+    },
+    {
+      "path": "application-source/third-party-licenses/qt-for-python-6.10.1/PySide6-COPYING.txt",
+      "status": "added",
+      "blob": "36c9a0ec3d56daca95f908f9e11cde44f6b3282e",
+      "bytes": 26427
+    },
+    {
+      "path": "application-source/third-party-licenses/qt-for-python-6.10.1/Qt-GPL-exception-1.0.txt",
+      "status": "added",
+      "blob": "761d0327a4c7a475b66970a816149451baf05e6a",
+      "bytes": 964
+    },
+    {
+      "path": "application-source/third-party-licenses/qt-for-python-6.10.1/Shiboken-COPYING.txt",
+      "status": "added",
+      "blob": "36c9a0ec3d56daca95f908f9e11cde44f6b3282e",
+      "bytes": 26427
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/apache-2.0.txt",
+      "status": "added",
+      "blob": "136d90045663ab0acaeff2a3ecf0013c968de8c9",
+      "bytes": 10398
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/codicon-0.0.36.txt",
+      "status": "added",
+      "blob": "8af3f65d2aaf283f385c0d70dc56778599368440",
+      "bytes": 18653
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/fontawesome-5.15.4.txt",
+      "status": "added",
+      "blob": "f31bef92b64e9d493204176354b2d7f83d8d7eae",
+      "bytes": 1548
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/fontawesome-6.7.2.txt",
+      "status": "added",
+      "blob": "e69c5e39a30ce8d112e012cac36289e77691a9b7",
+      "bytes": 7427
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/materialdesign-5.9.55.txt",
+      "status": "added",
+      "blob": "382f8a138afaaefe9ca2cfa80d33317f7814d997",
+      "bytes": 992
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/materialdesign-6.9.96.txt",
+      "status": "added",
+      "blob": "382f8a138afaaefe9ca2cfa80d33317f7814d997",
+      "bytes": 992
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/phosphor-1.3.0.txt",
+      "status": "added",
+      "blob": "e2eb0bd013b5e311bc97231854760d4a3d20af41",
+      "bytes": 1071
+    },
+    {
+      "path": "application-source/third-party-licenses/qtawesome-1.4.2/remixicon-2.5.0.txt",
+      "status": "added",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "bytes": 11357
+    },
+    {
+      "path": "firmware/codemap.md",
+      "status": "unchanged",
+      "blob": "f1ed8d1419202c49343942f76959a14d7d68ace7",
+      "bytes": 2879
+    },
+    {
+      "path": "firmware/README.md",
+      "status": "unchanged",
+      "blob": "0218888a8586b542dc15a6c823cd7d71b6973b95",
+      "bytes": 5831
+    },
+    {
+      "path": "firmware/rx/codemap.md",
+      "status": "unchanged",
+      "blob": "62d589a351e24ed3a5230e09c2be0b96b766034e",
+      "bytes": 1457
+    },
+    {
+      "path": "firmware/rx/rx.ino",
+      "status": "unchanged",
+      "blob": "b2c22a2228fe3694dae93c63d47f577253028626",
+      "bytes": 42522
+    },
+    {
+      "path": "firmware/specs/codemap.md",
+      "status": "unchanged",
+      "blob": "2b7c81244662fdb90081641247b6ea64e0c7a385",
+      "bytes": 1127
+    },
+    {
+      "path": "firmware/specs/protocol_spec.md",
+      "status": "changed",
+      "blob": "3530d0ceef16f32c2f5ca9869564a1c60c44649d",
+      "bytes": 2868
+    },
+    {
+      "path": "firmware/tx/codemap.md",
+      "status": "unchanged",
+      "blob": "865c7bd7f9727e13cc39525715c3e8cd9579c96e",
+      "bytes": 1755
+    },
+    {
+      "path": "firmware/tx/tx.ino",
+      "status": "unchanged",
+      "blob": "21ec043adce73b21607f4a830cc681da8d68b66c",
+      "bytes": 14295
+    }
+  ]
+}

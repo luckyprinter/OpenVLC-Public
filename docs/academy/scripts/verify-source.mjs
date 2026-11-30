@@ -162,6 +162,9 @@ try {
   if (!Array.isArray(repoIndex) || !repoIndex.length) throw new Error('Repository index must contain file entries');
   const explorerPin = checkPage(explorer, 'DeepDive.jsx', 'SOURCE_PIN');
   checkPage(academy, 'Academy.jsx', 'FW');
+  checkPage(source('lessonCatalog.js'), 'lessonCatalog.js', 'FW');
+  checkPage(source('CodeStudio.jsx'), 'CodeStudio.jsx', 'FW');
+  checkPage(source('learningCatalog.js'), 'learningCatalog.js', 'FW');
 
   const files = filesAt(explorerPin);
   const indexedPaths = new Set();
@@ -192,6 +195,21 @@ try {
   for (const path of files.keys()) {
     if (!indexedPaths.has(path)) errors.push('Repository index omits pinned file ' + path);
   }
+  const comparison=JSON.parse(source('data/current-reference.json'));
+  if(comparison.oldRef!==explorerPin) errors.push('Revision comparison does not match the teaching snapshot');
+  const scoped=ref=>new Map([...filesAt(ref)].filter(([path])=>/^(application-source|firmware)\//.test(path)));
+  const before=scoped(comparison.oldRef), after=scoped(comparison.currentRef);
+  const expected=new Set([...before.keys(),...after.keys()]);
+  const seen=new Set();
+  for(const row of comparison.files){
+    if(seen.has(row.path)||!expected.has(row.path)){errors.push('Unexpected revision comparison entry '+row.path);continue;}
+    seen.add(row.path);
+    const old=before.get(row.path), current=after.get(row.path), actual=current||old;
+    const status=!current?'removed':!old?'added':old.blob===current.blob?'unchanged':'changed';
+    if(row.status!==status||row.blob!==actual.blob||row.bytes!==actual.bytes) errors.push('Incorrect revision comparison entry '+row.path);
+  }
+  for(const path of expected) if(!seen.has(path)) errors.push('Revision comparison omits '+path);
+  console.log('Verified '+seen.size+' source revision comparison entries.');
 } catch (error) {
   console.error(error.message);
   process.exit(2);

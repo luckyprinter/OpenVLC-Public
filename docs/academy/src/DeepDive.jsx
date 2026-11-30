@@ -1,28 +1,14 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {ArrowUpRight, Code2, Search} from 'lucide-react';
 import repoIndex from './data/repo-index.json';
+import {codeLessons} from './lessonCatalog.js';
+import {readVerifiedSource} from './sourceReader.js';
 import './deep-dive.css';
 
 const REPO='https://github.com/luckyprinter/OpenVLC-Public';
 const SOURCE_PIN='411f183a8592d8285118f613bb4909c5bbd9d3cc';
 
-async function fetchSource(file, signal) {
- const path=file.path.split('/').map(encodeURIComponent).join('/');
- const response=await fetch(`https://raw.githubusercontent.com/luckyprinter/OpenVLC-Public/${SOURCE_PIN}/${path}`,{signal});
- if(!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
- const bytes=new Uint8Array(await response.arrayBuffer());
- if(bytes.length!==file.bytes) throw new Error('Source size does not match the index');
- if(globalThis.crypto?.subtle) {
-  const header=new TextEncoder().encode(`blob ${bytes.length}\0`);
-  const blob=new Uint8Array(header.length+bytes.length);
-  blob.set(header);
-  blob.set(bytes,header.length);
-  const digest=new Uint8Array(await crypto.subtle.digest('SHA-1',blob));
-  const hash=Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
-  if(hash!==file.blob) throw new Error('Source blob does not match the index');
- }
- return new TextDecoder().decode(bytes);
-}
+const fetchSource=(file,signal)=>readVerifiedSource(file,SOURCE_PIN,signal);
 const link=(path,ref,lines='')=>{const firstRange=lines?lines.split(',')[0].trim():'';return REPO+'/blob/'+ref+'/'+path+(firstRange?'#L'+firstRange.replace('-','-L'):'');};
 const formatLines=(lines='')=>lines.split(',').map(part=>'L'+part.trim().replace('-','–L')).join(', ');
 
@@ -107,14 +93,16 @@ const deepLessons = {
  'firmware/rx/rx.ino':['rx-majority','rx-decode','rx-crc']
 };
 
-export default function DeepDive({onOpenCode,codeLessons}) {
+export default function DeepDive({onOpenCode,initialPath}) {
  const [query,setQuery]=useState('');
  const [category,setCategory]=useState('ALL');
  const [status,setStatus]=useState('ALL');
- const [selected,setSelected]=useState('application-source/gui_dev_v3/tx/dashboard.py');
+ const [selected,setSelected]=useState(()=>repoIndex.some(file=>file.path===initialPath)?initialPath:'application-source/gui_dev_v3/tx/dashboard.py');
  const [symbolQuery,setSymbolQuery]=useState('');
  const [activeSymbolLine,setActiveSymbolLine]=useState(null);
  const [source,setSource]=useState(null);
+ const [attempt,setAttempt]=useState(0);
+ const cache=React.useRef(new Map());
  const fileSearch=React.useRef(null);
  const fileHeading=React.useRef(null);
  const symbolHeading=React.useRef(null);
@@ -137,14 +125,18 @@ export default function DeepDive({onOpenCode,codeLessons}) {
  const sourceFile=activeSymbol?current:null;
  useEffect(()=>{
   if(!sourceFile) return;
+  const cached=cache.current.get(sourceFile.path);
+  if(cached!==undefined){setSource({path:sourceFile.path,value:cached,status:'ready'});return;}
+  setSource({path:sourceFile.path,status:'loading'});
   const request=new AbortController();
+  const timeout=setTimeout(()=>{request.abort();setSource({path:sourceFile.path,status:'error'});},12000);
   fetchSource(sourceFile,request.signal).then(value=>{
-   if(!request.signal.aborted) setSource({path:sourceFile.path,value,status:'ready'});
+   if(!request.signal.aborted){cache.current.set(sourceFile.path,value);setSource({path:sourceFile.path,value,status:'ready'});}
   }).catch(()=>{
    if(!request.signal.aborted) setSource({path:sourceFile.path,status:'error'});
-  });
-  return ()=>request.abort();
- },[sourceFile]);
+  }).finally(()=>clearTimeout(timeout));
+  return ()=>{clearTimeout(timeout);request.abort();};
+ },[sourceFile,attempt]);
  const sourceStatus=source?.path===current?.path?source?.status??'loading':'loading';
  const activeSourceLines=activeSymbol&&sourceStatus==='ready'
   ?source.value.split('\n').slice(activeSymbol.line-1,activeSymbol.endLine||activeSymbol.line)
@@ -160,6 +152,7 @@ export default function DeepDive({onOpenCode,codeLessons}) {
   <div className="section-kicker">COMPLETE REPOSITORY DEEP DIVE <span>OPTIONAL · ADVANCED READING</span></div>
   <div className="section-title-row"><div><p className="eyebrow">GO BEYOND THE GUIDED CURRICULUM</p><h2>Explore the whole<br/><i>source repository.</i></h2></div><p className="section-intro">This is the optional reference layer. Search every tracked file, inspect indexed classes and functions, follow verified cross-file relationships, and open the exact source revision. You do not need this page to complete the beginner learning paths.</p></div>
   <div className="deep-dive-stats"><div><b>{files.length}</b><span>TRACKED FILES</span></div><div><b>{codeCount}</b><span>CODE FILES</span></div><div><b>{symbolCount.toLocaleString()}</b><span>INDEXED SYMBOLS</span></div><div><b>{docCount}</b><span>DOCUMENTS WITH HEADINGS</span></div></div>
+  <div className="source-version-note"><p>This is the audited teaching snapshot, not the latest application source. Compare the newer baseline before using these lessons to modify current code.</p><a href="#search/current">Compare current application and firmware files <ArrowUpRight size={14}/></a></div>
   <div className="deep-dive-pin"><span>PINNED SOURCE SNAPSHOT</span><code>OpenVLC-Public · {SOURCE_PIN}</code><a href={'https://github.com/luckyprinter/OpenVLC-Public/tree/'+SOURCE_PIN} target="_blank" rel="noreferrer">VIEW REPOSITORY <ArrowUpRight size={13}/></a></div>
   <div className="deep-dive-layout">
    <aside className="deep-dive-browser">
@@ -204,7 +197,7 @@ export default function DeepDive({onOpenCode,codeLessons}) {
           {sourceStatus==='ready'?(
            <pre tabIndex={0} aria-label={'Source excerpt for '+activeSymbol.name}>{activeSourceLines.map((line,i)=><span key={i} className={i===0?'source-focus':''}><i>{activeSymbol.line+i}</i>{line||' '}</span>)}</pre>
           ):(
-           <p>{sourceStatus==='loading'?'Loading the selected function from the pinned public repository…':'The source excerpt could not be loaded. Use the immutable GitHub link above to inspect it.'}</p>
+           <div><p>{sourceStatus==='loading'?'Loading the selected function from the pinned public repository…':'The source excerpt could not be loaded. Use the immutable GitHub link above to inspect it.'}</p>{sourceStatus==='error'&&<button className="source-retry" onClick={()=>setAttempt(value=>value+1)}>Retry source request</button>}</div>
           )}
          </div>
         </div>

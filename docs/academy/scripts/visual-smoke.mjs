@@ -45,20 +45,39 @@ try {
     }
     if (width <= 720 && !(await page.locator('.mobile-menu').isVisible())) failures.push(width + 'px mobile menu is not visible');
     if (width > 720 && !(await page.getByRole('button', { name: 'CODE STUDIO', exact: true }).isVisible())) failures.push(width + 'px desktop navigation is not visible');
+    const clippedHeader=await page.locator('.academy-header').evaluate(el=>[...el.querySelectorAll('a,button')].filter(node=>{const rect=node.getBoundingClientRect();return rect.width>0&&rect.height>0&&(rect.left<0||rect.right>innerWidth+1);}).map(node=>node.getAttribute('aria-label')||node.textContent));
+    if(clippedHeader.length) failures.push(width+'px header controls clipped: '+clippedHeader.join(', '));
+    if(width<=720){
+      const demo=await page.locator('.optical-intro').boundingBox();
+      const links=await page.locator('.home-quick-links').boundingBox();
+      if(!demo||!links||demo.y>=links.y||demo.y>660) failures.push(width+'px optical model is not prioritized in the initial viewport');
+    }
     await page.screenshot({ path: output + '/home-' + width + '.png', fullPage: true });
 
-    if (width <= 720) await page.locator('.mobile-menu').click();
+    if (width <= 720) {
+      await page.locator('.mobile-menu').focus();await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.textContent==='LEARNING PATHS');
+      await page.keyboard.press('Escape');
+      if(await page.locator('.mobile-menu').getAttribute('aria-expanded')!=='false')failures.push(width+'px Escape did not close navigation');
+      await page.waitForFunction(()=>document.activeElement?.classList.contains('mobile-menu'));
+      await page.locator('.mobile-menu').click();
+    }
     await page.getByRole('button', { name: 'SIGNAL JOURNEY', exact: true }).click();
     await page.waitForSelector('.stage-visual');
+    if(!(await page.getByRole('button',{name:'MOTION REDUCED',exact:true}).isDisabled()) || await page.locator('.stage-visual').getAttribute('data-motion')!=='paused') failures.push(width+'px reduced motion was not respected');
     if (await page.locator('.stage-rail button').count() !== 8) failures.push(width + 'px signal journey does not expose all eight stages');
     if (await page.locator('.trace-tabs button').count() !== 5) failures.push(width + 'px end-to-end trace does not expose all five implementation layers');
     await page.locator('.stage-rail button').nth(7).click();
     await page.waitForFunction(() => document.querySelector('.trace-copy h5')?.textContent === 'After reception, the user inspects the result');
-    await page.locator('.trace-tabs button').nth(2).click();
+    await page.getByRole('tab', {name:'USER ACTION'}).focus();
+     await page.keyboard.press('ArrowRight');
+     await page.keyboard.press('ArrowRight');
+     if (await page.getByRole('tab', {name:'USB SERIAL'}).getAttribute('aria-selected') !== 'true') failures.push(width + 'px keyboard tab navigation failed');
     await page.waitForFunction(() => document.querySelector('.trace-copy h5')?.textContent === 'The completed file crosses RX USB serial');
     if (!(await page.locator('.trace-detail').innerText()).includes('RX_FILE_HEX')) failures.push(width + 'px USB serial layer does not explain the completed RX_FILE_HEX handoff');
     await page.locator('.trace-tabs button').nth(0).click();
     await page.waitForTimeout(380);
+    if(await page.locator('.trace-tabs').evaluate(el=>el.scrollWidth>el.clientWidth+1)) failures.push(width+'px implementation tabs still require horizontal scrolling');
     const stageWidth = await page.locator('.journey-content').evaluate(el => el.getBoundingClientRect().width);
     if (stageWidth > width + 1) failures.push(width + 'px journey panel exceeds viewport: ' + stageWidth);
     const journeyScroll = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -111,15 +130,19 @@ try {
     await page.getByRole('button', { name: 'APP ATLAS', exact: true }).click();
     await page.waitForSelector('.app-atlas-section');
     await page.getByRole('tab', { name: 'RX APPLICATION' }).click();
-    await page.getByRole('button', { name: /Inspect/ }).click();
+    if(width<=720) await page.getByLabel('Choose an application screen').selectOption({label:'Inspect'});
+    else await page.getByRole('button', { name: /Inspect/ }).click();
     if (!(await page.locator('.atlas-detail-card h3').innerText()).includes('Inspect')) failures.push(width + 'px RX Inspect atlas entry did not open');
     await page.getByRole('tab', { name: 'SETTINGS' }).click();
     await page.getByRole('button', { name: 'RECEIVER' }).click();
-    await page.getByRole('button', { name: /Invert Symbols/ }).click();
+    if(width<=720) await page.getByLabel('Choose a setting').selectOption({label:'Invert Symbols'});
+    else await page.getByRole('button', { name: /Invert Symbols/ }).click();
     if (!(await page.locator('.atlas-setting-detail').innerText()).includes('NOT HANDLED BY PINNED FIRMWARE')) failures.push(width + 'px unsupported RX setting was not flagged');
     await page.getByRole('tab', { name: 'SIGNAL & DATA' }).click();
-    await page.getByRole('button', { name: /Table Builder preview/ }).click();
+    if(width<=720) await page.getByLabel('Choose a graph or viewer').selectOption({label:'Table Builder preview'});
+    else await page.getByRole('button', { name: /Table Builder preview/ }).click();
     if (!(await page.locator('.atlas-detail-card').last().innerText()).includes('MOCK / SYNTHETIC DATA')) failures.push(width + 'px Table Builder data provenance was not disclosed');
+    if(await page.locator('.atlas-main-tabs').evaluate(el=>el.scrollWidth>el.clientWidth+1)) failures.push(width+'px Atlas tabs still require horizontal scrolling');
     const atlasScroll = await page.evaluate(() => document.documentElement.scrollWidth);
     if (atlasScroll > width + 1) failures.push(width + 'px application atlas horizontal overflow: ' + atlasScroll);
     if ([360, 390, 768, 1366].includes(width)) await page.screenshot({ path: output + '/atlas-' + width + '.png', fullPage: true });
@@ -203,8 +226,42 @@ try {
       await page.getByRole('heading', { name: 'Validate a complete frame' }).waitFor();
     }
 
+    if ([390,1366].includes(width)) {
+      await page.goto(baseUrl+'#workshop',{waitUntil:'domcontentloaded'});
+      await page.getByRole('button',{name:'Use sample file'}).click();
+      await page.getByRole('button',{name:'Prepare transmission'}).click();
+      await page.getByRole('button',{name:'Start transmission'}).click();
+      await page.getByRole('button',{name:'Repeat full round'}).click();
+      await page.getByRole('button',{name:'Inspect reference comparison'}).click();
+      await page.getByText('Reconstructed bytes match the reference.',{exact:true}).waitFor();
+      if(await page.evaluate(()=>document.documentElement.scrollWidth)>width+1) failures.push(width+'px workshop overflow');
+      await page.screenshot({path:output+'/workshop-'+width+'.png',fullPage:true});
+      await page.getByRole('link',{name:'Read the exact part planner'}).click();
+      await page.getByRole('heading',{name:'Plan a multi-part file transfer'}).waitFor();
+      await page.goto(baseUrl+'#search',{waitUntil:'domcontentloaded'});
+      await page.getByRole('searchbox',{name:'Search Academy content'}).fill('start_transmission');
+      await page.getByRole('button',{name:'Pinned files',exact:true}).click();
+      await page.getByRole('link',{name:/tx_app_state.py/}).first().click();
+      await page.waitForSelector('.deep-file-head');
+      if(!(await page.locator('.deep-file-head code').innerText()).endsWith('tx_app_state.py')) failures.push(width+'px search deep link did not select its source file');
+      await page.goto(baseUrl+'#search/current',{waitUntil:'domcontentloaded'});
+      await page.getByRole('heading',{name:'Source revision comparison'}).waitFor();
+      await page.getByLabel('Change status').selectOption('changed');
+      await page.getByRole('searchbox',{name:'Search Academy content'}).fill('serial/controllers.py');
+      await page.getByRole('link',{name:/controllers.py/}).waitFor();
+      if(!(await page.getByRole('link',{name:/controllers.py/}).getAttribute('href')).includes('/blob/e79b4d19')) failures.push(width+'px current source search link is not pinned to audit baseline');
+      if(await page.evaluate(()=>document.documentElement.scrollWidth)>width+1) failures.push(width+'px search horizontal overflow');
+      await page.screenshot({path:output+'/search-'+width+'.png',fullPage:true});
+    }
     await page.close();
   }
+  const motionPage=await browser.newPage({viewport:{width:1366,height:900},reducedMotion:'no-preference'});
+  await motionPage.goto(baseUrl+'#journey',{waitUntil:'domcontentloaded'});
+  await motionPage.getByRole('button',{name:'PAUSE SCENE',exact:true}).click();
+  if(await motionPage.locator('.stage-visual').getAttribute('data-motion')!=='paused') failures.push('scene pause failed');
+  await motionPage.getByRole('button',{name:'RESUME SCENE',exact:true}).click();
+  if(await motionPage.locator('.stage-visual').getAttribute('data-motion')!=='running') failures.push('scene resume failed');
+  await motionPage.close();
 } finally {
   await browser.close();
   if (server) await new Promise(resolve => server.httpServer.close(resolve));

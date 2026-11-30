@@ -17,10 +17,17 @@ export function crc16(bytes) {
 }
 
 export function buildTransfer(file, chunkSize) {
-  if (!CHUNK_SIZES.includes(chunkSize) || !file.bytes.length || file.bytes.length > MAX_STREAM_BYTES) {
+  if (!CHUNK_SIZES.includes(chunkSize) || !(file?.bytes instanceof Uint8Array) || typeof file.name !== 'string' || !file.bytes.length || file.bytes.length > MAX_STREAM_BYTES) {
     throw new RangeError('Unsupported single-part STREAM settings.');
   }
-  const name = new TextEncoder().encode(file.name).slice(0, 80);
+  const encoder = new TextEncoder();
+  const nameBytes = [];
+  for (const character of file.name) {
+    const encoded = encoder.encode(character);
+    if (nameBytes.length + encoded.length > 80) break;
+    nameBytes.push(...encoded);
+  }
+  const name = Uint8Array.from(nameBytes);
   const fileCrc = crc16(file.bytes);
   const total = Math.ceil(file.bytes.length / chunkSize);
 
@@ -57,15 +64,26 @@ export function buildTransfer(file, chunkSize) {
 }
 
 export function verifyFrame(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.length < NAME_OFFSET + 2) return 'rejected';
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const end = bytes.length - 2;
-  if (view.getUint16(end) !== crc16(bytes.subarray(0, end))) return 'rejected';
-  const payloadOffset = NAME_OFFSET + view.getUint8(19);
+  const type = view.getUint8(2);
+  const fileSize = view.getUint32(5);
+  const total = view.getUint16(9);
+  const index = view.getUint16(11);
   const chunkLength = view.getUint16(13);
-  if (payloadOffset + chunkLength !== end || view.getUint16(17) !== crc16(bytes.subarray(payloadOffset, end))) {
-    return 'rejected';
-  }
-  return view.getUint8(2) === 0xfe ? 'notice' : 'stored';
+  const nameLength = view.getUint8(19);
+  const payloadOffset = NAME_OFFSET + nameLength;
+  if (view.getUint8(0) !== 0xa5 || view.getUint8(1) !== 1 ||
+      (type !== 0xfe && type !== 1) || !fileSize || fileSize > MAX_STREAM_BYTES ||
+      !total || nameLength > 80 || payloadOffset + chunkLength !== end) return 'rejected';
+  if (type === 0xfe ? (index !== 0 || chunkLength !== 0 ||
+      !CHUNK_SIZES.some(size => Math.ceil(fileSize / size) === total)) :
+      (index >= total || !CHUNK_SIZES.includes(chunkLength) ||
+       Math.ceil(fileSize / chunkLength) !== total)) return 'rejected';
+  if (view.getUint16(end) !== crc16(bytes.subarray(0, end)) ||
+      view.getUint16(17) !== crc16(bytes.subarray(payloadOffset, end))) return 'rejected';
+  return type === 0xfe ? 'notice' : 'stored';
 }
 
 export function deliverFrame(state, transfer, scenario) {
@@ -107,8 +125,10 @@ export function reassemble(transfer, received) {
   if (received.size !== transfer.total) return null;
   const bytes = new Uint8Array(transfer.file.bytes.length);
   for (const [index, payload] of received) {
+    if (!Number.isInteger(index) || index < 0 || index >= transfer.total ||
+        !(payload instanceof Uint8Array) || payload.length !== transfer.chunkSize) return null;
     const offset = index * transfer.chunkSize;
-    bytes.set(payload.subarray(0, bytes.length - offset), offset);
+    bytes.set(payload.subarray(0, Math.min(payload.length, bytes.length - offset)), offset);
   }
   return {
     bytes,

@@ -49,7 +49,7 @@
   font-weight: 650;
 }
 .reading-primary { background: var(--amber); color: var(--on-accent); }
-.reading-primary:hover { background: #6f3704; }
+.reading-primary:hover { background: var(--accent-hover); }
 .reading-secondary, .foundation-stages button { background: transparent; border-color: var(--paper-line); }
 .reading-secondary:hover, .foundation-stages button:hover { background: var(--panel3); }
 .optical-intro, .foundation-instrument {
@@ -120,7 +120,7 @@
 @keyframes foundation-reveal { from { opacity: 0; transform: translateY(5px); } }
 .foundation-instrument { margin-block: 1rem; }
 .foundation-instrument label { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
-.foundation-instrument select { color-scheme: light; font: inherit; min-height: 44px; }
+.foundation-instrument select { color-scheme: inherit; font: inherit; min-height: 44px; }
 .foundation-instrument input[type=range] { flex-basis: 100%; accent-color: var(--signal); min-height: 44px; }
 .foundation-instrument :is(button, input, select):focus-visible { outline-color: var(--signal); }
 .foundation-instrument svg { width: 100%; height: auto; max-height: 170px; display: block; background: var(--recess); color: var(--signal); border-radius: .4rem; }
@@ -133,7 +133,7 @@
 .foundation-link { background: transparent; border: 0; color: var(--amber); text-decoration: underline; padding: .25rem 0; }
 .foundation-slots { list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 8rem),1fr)); gap: .5rem; padding: 0; }
 .foundation-slots li { display: grid; gap: .25rem; padding: .65rem; border: 1px dashed #9aa5b2; border-radius: .35rem; }
-.foundation-slots li.accepted { background: #e8f4ee; border: 1px solid #77a68e; }
+.foundation-slots li.accepted { background: var(--success-surface); border: 1px solid var(--success); }
 .foundation-instrument .reading-primary { background: var(--signal); color: var(--on-accent); }
 @media (max-width: 720px) {
   .reading-hero, .reading-links { grid-template-columns: minmax(0,1fr); }
@@ -142,3 +142,82 @@
 @media (prefers-reduced-motion: reduce) {
   .foundation-stage, .optical-chain span + span::before { animation: none; transition: none; }
 }
+
+/* A deliberate four-level entry point and a user-driven optical teaching model. */
+.academy-reading-home .reading-hero {padding-block:clamp(2rem,6vw,5.5rem)}
+.academy-reading-home .reading-links {grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.reading-links-heading{grid-column:1/-1;margin-bottom:.5rem}
+.reading-links-heading h2{font:650 clamp(1.6rem,4vw,2.5rem)/1.15 var(--display);letter-spacing:-.035em;margin:.4rem 0}
+.reading-links-heading p{margin:.3rem 0;color:var(--muted)}
+.reading-links-heading .reading-kicker{font-size:.8125rem;color:var(--amber);letter-spacing:.08em}
+.reading-links button{min-height:12rem;transition:border-color .2s,transform .2s}
+.reading-links button:hover{transform:translateY(-2px)}
+.reading-links button small{font:.75rem var(--mono);color:var(--amber)}
+.reading-links button b{font-size:1.125rem}
+.optical-intro{border:1px solid var(--line);box-shadow:0 16px 48px #2029360b}
+.optical-intro-label{display:grid;gap:.3rem}
+.optical-intro-label>span{font:.75rem var(--mono);letter-spacing:.06em;color:var(--amber)}
+.optical-intro-label>strong{font:650 1.4rem var(--display);color:var(--ink)}
+.optical-history{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem}
+.optical-history>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem}
+.optical-history>div code{color:var(--amber);font:.9rem var(--mono)}
+.optical-history svg{display:block;width:100%;height:auto;max-height:5.5rem;background:var(--recess);color:var(--amber);border-radius:.4rem;margin:.6rem 0}
+.optical-history p{font-size:.8rem;color:var(--dim);margin:0}
+.optical-pulse{position:absolute;top:.6rem;left:60%;height:.65rem;width:.65rem;background:var(--amber);border-radius:50%;animation:optical-pulse .65s ease-out both;pointer-events:none}
+@keyframes optical-pulse{from{transform:translateX(0);opacity:1}to{transform:translateX(clamp(2rem,8vw,7rem));opacity:0}}
+@media(max-width:1100px){.academy-reading-home .reading-links{grid-template-columns:repeat(2,minmax(0,1fr))}.reading-links button{min-height:9rem}}
+@media(max-width:540px){.academy-reading-home .reading-links{grid-template-columns:minmax(0,1fr)}.reading-links button{min-height:0}}
+@media(prefers-reduced-motion:reduce){.optical-pulse{display:none}.reading-links button:hover{transform:none}}
+
+/* Compact front door: one primary action, then a real interactive schematic. */
+.academy-reading-home .reading-hero{padding-block:clamp(1.5rem,4vw,4.2rem) 1.5rem;gap:clamp(1rem,3.8vw,3.5rem)}
+.home-hero-copy .reading-kicker{font-size:.825rem;letter-spacing:.01em;color:var(--amber)}
+.home-hero-copy h1{font-size:clamp(3.1rem,6.4vw,6.6rem);letter-spacing:-.065em}
+.home-hero-copy>p:not(.reading-kicker){font-size:clamp(1rem,1.3vw,1.15rem);margin:1rem 0;line-height:1.6}
+.home-primary-action{margin-top:1.2rem}
+.home-primary-action button{min-height:48px}
+.home-facts{display:flex;flex-wrap:wrap;gap:.35rem .5rem;margin-top:1.1rem}
+.home-facts span{font:.75rem var(--mono);padding:.35rem .6rem;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
+.home-quick-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.home-quick-links button{display:grid;grid-template-columns:22px minmax(0,1fr) 17px;gap:.65rem;align-items:center;text-align:left;min-height:66px;padding:.8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--panel);color:var(--ink);transition:border-color .18s,background .18s}
+.home-quick-links button:hover{border-color:var(--amber);background:var(--accent-surface)}
+.home-quick-links button>svg{color:var(--amber)}
+.home-quick-links button b,.home-quick-links button small{display:block}
+.home-quick-links button b{font-size:.9rem;line-height:1.35}
+.home-quick-links button small{font-size:.78rem;color:var(--muted);margin-top:.2rem;line-height:1.3}
+.home-resume-wrap{max-width:1440px;margin:auto;padding-inline:clamp(1rem,6vw,6rem)}
+.home-resume-wrap .learning-resume{margin:0 0 1.5rem}
+.optical-rig{margin:.8rem 0}
+.optical-rig>svg{width:100%;display:block;overflow:hidden;height:auto}
+.rig-bulb{fill:#e2e7ed;transition:fill .2s}
+.optical-rig.is-lit .rig-bulb{fill:#ffe1a3}
+.rig-beam,.rig-ray{opacity:0;transition:opacity .2s}
+.optical-rig.is-lit :is(.rig-beam,.rig-ray){opacity:1}
+.rig-photon{animation:rig-send .65s ease-out both}
+@keyframes rig-send{from{transform:translateX(0);opacity:1}to{transform:translateX(122px);opacity:0}}
+.rig-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:.6rem}
+.rig-status span{padding:.45rem .35rem;background:var(--recess);border-radius:.4rem;font-size:.7rem;line-height:1.35;color:var(--muted)}
+.rig-status b{display:block;font:.85rem var(--mono);color:var(--ink);margin-top:.2rem}
+.optical-rig.is-lit .rig-status b{color:var(--amber)}
+.optical-history{margin-top:.8rem;padding-top:.75rem}
+@media(max-width:720px){
+ .academy-reading-home .reading-hero{gap:1.1rem;padding-block:1.35rem 1.25rem}
+ .home-hero-copy h1{font-size:clamp(2.9rem,10.7vw,4.6rem)}
+ .home-hero-copy>p:not(.reading-kicker){margin:.65rem 0;line-height:1.5}
+ .home-primary-action{margin-top:.8rem}
+ .home-facts{margin-top:.65rem}
+ .home-quick-links{grid-template-columns:minmax(0,1fr);gap:.4rem}
+ .home-quick-links button{min-height:54px;padding:.55rem .7rem}
+ .optical-intro{padding:.85rem}
+ .optical-intro-label>strong{font-size:1.2rem}
+ .optical-rig{margin:.6rem 0}
+ .rig-status{gap:.25rem}
+ .rig-status span{font-size:.68rem}
+ .home-resume-wrap .learning-resume{gap:.85rem;padding:1rem}
+ .home-resume-wrap .learning-resume-stat{grid-template-columns:auto minmax(0,1fr);align-items:center}
+ .home-resume-wrap .learning-resume-stat svg{grid-row:1/3}
+ .home-resume-wrap .learning-resume-stat .learning-meter,.home-resume-wrap .learning-resume-stat>span{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.rig-photon{display:none}.rig-bulb,.rig-beam,.rig-ray{transition:none}}
+
+@media(min-width:1051px){.home-quick-links{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:721px) and (max-width:1050px){.home-quick-links{grid-template-columns:repeat(2,minmax(0,1fr))}}

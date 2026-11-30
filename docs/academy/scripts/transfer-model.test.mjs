@@ -63,3 +63,29 @@ test('single-part file limits and valid chunk sizes bound the demo', () => {
   assert.throws(() => buildTransfer({ name: 'empty', bytes: new Uint8Array(0) }, 256), RangeError);
   assert.throws(() => buildTransfer(file, 128), RangeError);
 });
+
+test('malformed frame input is rejected rather than throwing', () => {
+  for (let length = 0; length < 22; length++) assert.equal(verifyFrame(new Uint8Array(length)), 'rejected');
+  assert.equal(verifyFrame(null), 'rejected');
+  const frame = buildTransfer(file, 256).frames[1].bytes;
+  for (const [offset, value] of [[0, 0], [1, 2], [2, 3], [12, 99], [19, 81]]) {
+    const changed = frame.slice();
+    changed[offset] = value;
+    new DataView(changed.buffer).setUint16(changed.length-2, crc16(changed.subarray(0,-2)));
+    assert.equal(verifyFrame(changed), 'rejected');
+  }
+});
+test('reassembly refuses invalid slot indices or payload sizes', () => {
+  const transfer = buildTransfer(file, 256);
+  const valid = sendRound(blank(), transfer, 'clean').received;
+  const outOfRange = new Map(valid); outOfRange.delete(2); outOfRange.set(3,new Uint8Array(256));
+  assert.equal(reassemble(transfer,outOfRange),null);
+  const short = new Map(valid); short.set(0,new Uint8Array(1));
+  assert.equal(reassemble(transfer,short),null);
+});
+test('UTF-8 filenames are truncated on a character boundary', () => {
+  const frame = buildTransfer({name:'a'.repeat(79)+'é',bytes:Uint8Array.of(1)},256).frames[0];
+  assert.equal(frame.bytes[19],79);
+  assert.equal(new TextDecoder('utf-8',{fatal:true}).decode(frame.bytes.subarray(20,99)),'a'.repeat(79));
+  assert.equal(verifyFrame(frame.bytes),'notice');
+});

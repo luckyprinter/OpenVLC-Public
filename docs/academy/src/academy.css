@@ -383,15 +383,17 @@
 
 /* Navigation and reading comfort across the course. */
 .academy-skip {
-  position: absolute;
-  z-index: 30;
+  position: fixed;
+  z-index: 100;
   inset: .75rem auto auto .75rem;
+  max-width: calc(100vw - 1.5rem);
+  min-height: 44px;
   padding: .65rem 1rem;
-  color: var(--panel);
+  color: var(--on-accent);
   background: var(--amber);
   border: 0;
   border-radius: .35rem;
-  transform: translateY(-180%);
+  transform: translateY(calc(-100% - 1rem));
 }
 .academy-skip:focus { transform: translateY(0); }
 .academy-shell :is(button, a, input, select, textarea):focus-visible {

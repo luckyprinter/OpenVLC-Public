@@ -29,6 +29,21 @@ try{
  assert.equal((sitemap.match(/<loc>/g)||[]).length,paths.length+2);
  reports.push({check:'JavaScript-free guide, full lesson text, sitemap',result:'pass'});
  await noJs.close();
+ for(const width of [320,1366]){
+  for(const colorScheme of ['light','dark']){
+   const keyboard=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',colorScheme});
+   await keyboard.goto(base);await keyboard.locator('.academy-header').waitFor();
+   await keyboard.keyboard.press('Tab');
+   const skip=keyboard.getByRole('button',{name:'Skip to content',exact:true});
+   assert.ok(await skip.evaluate(el=>document.activeElement===el),'Skip control must be first in tab order');
+   assert.ok(await skip.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'Focused skip control must be visible above the sticky header');
+   await keyboard.screenshot({path:'artifacts/skip-'+colorScheme+'-'+width+'.png'});
+   await keyboard.keyboard.press('Enter');
+   assert.ok(await keyboard.locator('main.academy-main').evaluate(el=>document.activeElement===el),'Skip control must focus main landmark');
+   await keyboard.close();
+  }
+ }
+ reports.push({check:'Skip to content is first, visible above header and focuses main in both themes and narrow/desktop viewports',result:'pass'});
  const page=await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  let mode='tampered';

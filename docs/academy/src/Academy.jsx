@@ -332,8 +332,9 @@ export default function Academy(){
   window.addEventListener('hashchange',onHash);
   return()=>window.removeEventListener('hashchange',onHash);
  },[]);
- return <div className="academy-shell">
+ return <>
   <button type="button" className="academy-skip" onClick={()=>main.current?.focus()}>Skip to content</button>
+  <div className="academy-shell">
   <header ref={header} className="academy-header" onKeyDown={event=>{if(event.key==='Escape'&&menu){event.preventDefault();closeMenu();}}}>
    <Brand/>
    <nav id="academy-nav" aria-label="Academy" className={menu?'open':''}>
@@ -366,4 +367,5 @@ export default function Academy(){
   </ErrorBoundary></motion.div></AnimatePresence></main>
   <footer className="academy-footer"><div><Brand/><p>An interactive guide to the physical OpenVLC visible-light communication prototype.</p></div><div className="footer-links"><AppearanceControl appearance={appearance}/><a href="./review/">BUILD &amp; REVIEW</a><a href="#progress">MY LEARNING</a><a href="./guide/">STATIC LEARNING GUIDE</a><a href="#workshop">OPERATOR WORKSHOP</a><a href="#search"><Search size={16} aria-hidden="true"/> SEARCH ACADEMY</a><a href={REPO} target="_blank" rel="noreferrer"><Github size={16}/> SOURCE CODE <ArrowUpRight size={13}/></a><a href="https://github.com/luckyprinter/lifi" target="_blank" rel="noreferrer">ACADEMY WEBSITE REPO <ArrowUpRight size={13}/></a></div><div className="footer-bottom"><span>FIRMWARE BASELINE · {FW.slice(0,8)}</span><span>APPLICATION SOURCE · PINNED · {APP.slice(0,8)}</span><span>BROWSER MODELS USE SYNTHETIC SIGNALS</span><span><a href="https://github.com/luckyprinter/OpenVLC-Public/tree/main" target="_blank" rel="noreferrer">Current source may differ from teaching snapshot</a></span></div></footer>
  </div>
+ </>
 }

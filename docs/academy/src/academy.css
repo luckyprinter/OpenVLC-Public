@@ -384,18 +384,27 @@
 /* Navigation and reading comfort across the course. */
 .academy-skip {
   position: fixed;
-  z-index: 100;
-  inset: .75rem auto auto .75rem;
-  max-width: calc(100vw - 1.5rem);
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100vw - 24px);
   min-height: 44px;
   padding: .65rem 1rem;
   color: var(--on-accent);
   background: var(--amber);
-  border: 0;
+  border: 2px solid var(--on-accent);
   border-radius: .35rem;
-  transform: translateY(calc(-100% - 1rem));
+  font: 650 .875rem/1.4 var(--display);
+  clip-path: inset(50%);
+  pointer-events: none;
+  transition: none;
 }
-.academy-skip:focus { transform: translateY(0); }
+.academy-skip:focus {
+  clip-path: none;
+  pointer-events: auto;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
 .academy-shell :is(button, a, input, select, textarea):focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 3px;

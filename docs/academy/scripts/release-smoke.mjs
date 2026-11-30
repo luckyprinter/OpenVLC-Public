@@ -36,8 +36,12 @@ try{
    await keyboard.keyboard.press('Tab');
    const skip=keyboard.getByRole('button',{name:'Skip to content',exact:true});
    assert.ok(await skip.evaluate(el=>document.activeElement===el),'Skip control must be first in tab order');
-   assert.ok(await skip.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));}),'Focused skip control must be visible above the sticky header');
+   const geometry=async()=>await skip.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),style=getComputedStyle(el);return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,hit:hit?.outerHTML?.slice(0,200),clip:style.clipPath,z:style.zIndex,pass:r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.contains(hit)&&style.clipPath==='none'};});
+   // Allow browser focus styles to finish updating; preserve the actual hit test.
+   await keyboard.waitForFunction(()=>{const el=document.activeElement;if(!el?.classList.contains('academy-skip'))return false;const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));},undefined,{timeout:2000}).catch(()=>{});
+   const observed=await geometry();
    await keyboard.screenshot({path:'artifacts/skip-'+colorScheme+'-'+width+'.png'});
+   assert.ok(observed.pass,'Focused skip control must be visible above sticky header: '+JSON.stringify({width,colorScheme,...observed}));
    await keyboard.keyboard.press('Enter');
    assert.ok(await keyboard.locator('main.academy-main').evaluate(el=>document.activeElement===el),'Skip control must focus main landmark');
    await keyboard.close();

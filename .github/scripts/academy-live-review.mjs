@@ -11,7 +11,7 @@ const expected=process.env.ACADEMY_EXPECTED_COMMIT;
 const out='live-evidence';
 await mkdir(out,{recursive:true});
 const report={url:base.href,expected,started:new Date().toISOString(),manifest:null,headers:null,checks:[],issues:[],accessibility:[],geometry:[]};
-const screenshot=async(page,label)=>{await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:out+'/'+label+'.png',fullPage:true,animations:'disabled'});};
+const screenshot=async(page,label)=>{await page.evaluate(()=>document.fonts.ready);await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:out+'/'+label+'.png',fullPage:true,animations:'disabled'});};
 async function test(page,scope,name,fn){
  try{await fn();report.checks.push({scope,name,status:'pass'});}
  catch(error){report.checks.push({scope,name,status:'fail',error:String(error.message).slice(0,1500)});try{await screenshot(page,scope+'-FAIL-'+name.replace(/[^a-z0-9]+/gi,'-'));}catch{}}
@@ -50,6 +50,9 @@ for(const engine of [chromium,firefox,webkit]){
  page.on('requestfailed',r=>{if(!/ERR_ABORTED|NS_BINDING_ABORTED|cancelled/i.test(r.failure()?.errorText||''))report.issues.push({scope,kind:'network',url:r.url(),message:r.failure()?.errorText});});
  await test(page,scope,'Home and navigation',async()=>{
   await go(page,'','.academy-reading-home');await overflow(page,scope,'home',width);
+  const skip=page.getByRole('button',{name:'Skip to content',exact:true});if(engine===chromium)await page.keyboard.press('Tab');else await skip.focus();
+  await page.waitForFunction(()=>{const el=document.activeElement;if(!el?.classList.contains('academy-skip'))return false;const r=el.getBoundingClientRect();return r.top>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+  await page.keyboard.press('Enter');assert.ok(await page.locator('main.academy-main').evaluate(el=>document.activeElement===el),'Skip control did not focus the main landmark');
   await page.getByRole('button',{name:'Send 0',exact:true}).click();
   await page.getByText('LED off · symbol 0',{exact:true}).waitFor();
   if(width<=720){await page.locator('.mobile-menu').focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>document.activeElement?.textContent==='LEARNING PATHS');await page.getByRole('button',{name:'Hardware explorer',exact:true}).waitFor();await overflow(page,scope,'open navigation',width);await page.keyboard.press('Escape');assert.equal(await page.locator('.mobile-menu').getAttribute('aria-expanded'),'false');await page.waitForFunction(()=>document.activeElement?.classList.contains('mobile-menu'));}
@@ -63,6 +66,20 @@ for(const engine of [chromium,firefox,webkit]){
  });
  await test(page,scope,'Appearance persistence and system preference',async()=>{
   const preference=page.locator('footer').getByLabel('Appearance');await preference.selectOption('dark');await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await overflow(page,scope,'hardware dark',width);await screenshot(page,scope+'-hardware-dark');await preference.selectOption('system');await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.appearance==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await page.emulateMedia({colorScheme:'light'});
+ });
+ await test(page,scope,'Newer settings Apply experiment',async()=>{
+  await go(page,'#atlas','.app-atlas-section');await page.getByRole('tab',{name:'SETTINGS',exact:true}).click();
+  await page.locator('.settings-apply-lab summary').click();await page.getByLabel('Automatic Vref mode').check();
+  await page.getByLabel('Simulated serial write failure').selectOption('VREF_SET=1700');await page.getByRole('button',{name:'Run modeled Apply'}).click();
+  await page.getByText('Apply stopped at VREF_SET=1700',{exact:true}).waitFor();assert.match(await page.locator('.settings-apply-trace li[data-state=skipped]').innerText(),/VREF_CAL/);
+  await page.getByRole('button',{name:'TRANSMITTER',exact:true}).click();await page.locator('.settings-apply-lab summary').click();
+  await page.getByLabel('Persisted DMA preference enabled').check();assert.equal(await page.locator('.settings-apply-trace code').filter({hasText:'DMA_MODE='}).count(),0);
+  await page.getByLabel('Connected firmware supports DMA').check();await page.getByLabel('Simulated serial write failure').selectOption('CONFIG?');await page.getByRole('button',{name:'Run modeled Apply'}).click();
+  assert.match(await page.locator('.settings-apply-trace li[data-state=skipped]').innerText(),/INTENSITY=35/);
+  await overflow(page,scope,'settings experiment',width);await screenshot(page,scope+'-settings-apply');
+  if(engine===chromium&&(width===390||width===1366)){
+   const preference=page.locator('footer').getByLabel('Appearance');await preference.selectOption('dark');await page.waitForFunction(()=>document.documentElement.dataset.appearance==='dark');await scan(page,scope,'settings experiment dark');await screenshot(page,scope+'-settings-apply-dark');await preference.selectOption('system');await page.emulateMedia({colorScheme:'light'});
+  }
  });
  if(width===320||width===768){await page.close();continue;}
  await test(page,scope,'Binary upload and exact downloaded bytes',async()=>{

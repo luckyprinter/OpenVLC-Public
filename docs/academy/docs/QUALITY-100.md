@@ -28,3 +28,7 @@ Use system/light/dark appearance with scoped local persistence and live system p
 ## Learner and release evidence
 
 The prior 5171d13 deployment passed 76/76 hosted checks and 132 build accessibility states with zero violations. Practice now records only the latest completed local result, provides explicit download and scoped clearing, announces progress and directs keyboard focus to feedback and the next question. The independent review worksheet distinguishes observed human outcomes from automation. Git build provenance uses the canonical checkout rather than an unrelated caller workflow SHA. Manual learner, screen-reader, field performance, production Pages and complete newer-source teaching review remain open until independently evidenced.
+
+## Build artifact and deployment-path verification
+
+The bb9f957 review deployment passed 82 hosted checks, 31 unit tests and 140 automated accessibility states with no detected violations. The new build generates a SHA-256 inventory of the exact dist files (excluding the inventory itself), and CI rejects unexpected, missing or altered files. This is an integrity comparison, not a digitally signed release. A strict HTTP server serves only `/lifi/academy/`, verifies each artifact byte-for-byte and exercises lazy routes and static guide pages. The performance gate additionally measures median scripted pointer-to-render latency across 15 interactions per device profile (350 ms lab budget), separately from field INP. Production release and independent human evidence remain open.

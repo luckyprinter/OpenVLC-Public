@@ -23,13 +23,42 @@ try{
   await page.getByRole('heading',{name:/Data carried/}).waitFor();
   await page.waitForTimeout(1500);
   const measured=await page.evaluate(()=>({...window.__academyVitals,domContentLoaded:performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd??null}));
-  samples.push(measured);
+  const interactionMs=[];
+  // The browser measures pointerdown to two animation frames after the actual
+  // optical state changes. This is a controlled interaction proxy, not INP.
+  for(const bit of [0,1,0,1,0]){
+   const button=page.getByRole('button',{name:'Send '+bit,exact:true});
+   await button.scrollIntoViewIfNeeded();
+   await button.evaluate((el,expected)=>{
+    window.__academyInteraction=new Promise((resolve,reject)=>{
+     let observer,timer;
+     const cleanup=()=>{clearTimeout(timer);observer?.disconnect();el.removeEventListener('pointerdown',start);};
+     function start(){
+      const begin=performance.now(),rig=document.querySelector('.optical-rig');
+      if(!rig){cleanup();reject(Error('Optical model missing'));return;}
+      observer=new MutationObserver(()=>{
+       if(rig.dataset.symbol!==String(expected))return;
+       observer.disconnect();
+       requestAnimationFrame(()=>requestAnimationFrame(()=>{cleanup();resolve(performance.now()-begin);}));
+      });
+      observer.observe(rig,{attributes:true,attributeFilter:['data-symbol']});
+     }
+     timer=setTimeout(()=>{cleanup();reject(Error('Optical interaction not observed'));},4000);
+     el.addEventListener('pointerdown',start,{once:true,capture:true});
+    });
+   },bit);
+   await button.click();
+   const delay=await page.evaluate(()=>window.__academyInteraction);
+   if(!Number.isFinite(delay)||delay<0)throw Error('Invalid interaction latency');
+   interactionMs.push(delay);
+  }
+  samples.push({...measured,interactionMs});
   await page.close();
   }
   if(samples.some(s=>!Number.isFinite(s.lcp)||s.lcp<=0||!Number.isFinite(s.cls)))throw Error('Missing lab performance measurement: '+profile.name);
-  results.push({...profile,lcp:median(samples.map(s=>s.lcp)),cls:median(samples.map(s=>s.cls)),samples,method:'Median of three fresh Chromium lab loads; not field Core Web Vitals or INP'});
+  results.push({...profile,lcp:median(samples.map(s=>s.lcp)),cls:median(samples.map(s=>s.cls)),interactionMedianMs:median(samples.flatMap(s=>s.interactionMs)),samples,method:'Three fresh Chromium lab loads and 15 scripted pointer-to-render interactions; not field Core Web Vitals or INP'});
  }
 }finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile('artifacts/performance-lab.json',JSON.stringify(results,null,2));}
 console.log(JSON.stringify(results,null,2));
 
-if(results.some(row=>row.lcp>2500||row.cls>.1)){console.error('Median lab performance budget exceeded');process.exitCode=1;}
+if(results.some(row=>row.lcp>2500||row.cls>.1||row.interactionMedianMs>350)){console.error('Median lab performance budget exceeded');process.exitCode=1;}

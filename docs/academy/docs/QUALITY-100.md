@@ -36,3 +36,7 @@ The bb9f957 review deployment passed 82 hosted checks, 31 unit tests and 140 aut
 ## Hosted artifact and keyboard verification
 
 The 18efea4 build passed 32 unit tests, 140 axe states, integrity for 31 files, and the nested Pages subpath. Median controlled lab LCP was 100 ms desktop and 1320 ms emulated mobile, with scripted pointer-to-render medians of 30.9 and 27.5 ms. The separate review deployment's hosted audit checks the published manifest and each listed file's byte length and SHA-256. A focused skip-to-content control is tested using hit-testing (not only DOM visibility) in both appearances at 320 and 1366 CSS px; it must be first in keyboard order and focus the main landmark. These checks are not a substitute for native browser zoom, manual screen-reader testing or representative human trials.
+
+## Newer desktop settings and viewer lessons
+
+The c6c0312 build passed the skip control hit-test, 32 unit tests and 140 axe states. Five additional line-exact lessons cover newer TX Apply capability gating, RX ordered writes and partial-failure semantics, bounded telemetry history, Inspect reference loading and the Byte Explorer's received/reference fallback. The Atlas labels these as the newer pinned e79b4d19 revision and links into Code Studio, without changing the old baseline's claims. A successful serial write is not equivalent to firmware acknowledgement or measurement. Complete newer-source pedagogical review remains open.

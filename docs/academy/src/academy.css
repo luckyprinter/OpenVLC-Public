@@ -564,3 +564,5 @@
 .practice-scenario{font-size:.9375rem;line-height:1.65}
 @media(max-width:950px){.practice-section{grid-template-columns:minmax(0,1fr);align-items:start}}
 @media(max-width:720px){.practice-page{padding-top:1.15rem;gap:1rem}.practice-section .section-kicker{margin-bottom:1rem}.practice-page h2{font-size:clamp(2rem,8vw,3rem)}.practice-page .section-intro{margin-top:.7rem}.practice-result-list>div{grid-template-columns:20px minmax(0,1fr)}.practice-result-list>div>small{grid-column:2}.practice-result-list .practice-review-link{grid-column:2;min-width:0;width:100%;justify-self:stretch}}
+
+.atlas-detail-card .hardware-text-link{color:var(--amber);text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;line-height:1.4;font-size:.9rem}.atlas-detail-card .atlas-boundary+.atlas-persistence-note{margin-top:1rem}

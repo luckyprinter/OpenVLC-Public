@@ -16,7 +16,7 @@ jobs:
         working-directory: docs/academy
     env:
       ACADEMY_LIVE_URL: https://openvlc-academy-review.vercel.app/
-      ACADEMY_EXPECTED_COMMIT: 18efea4dea48ba17252ba77185133aeff76f0e23
+      ACADEMY_EXPECTED_COMMIT: c6c0312d5ec5aa41673e46778afb54f16d8b5754
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

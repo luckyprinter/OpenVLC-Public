@@ -1032,3 +1032,540 @@ codeLessons.push({
   ],
   "concept": "An active-low driver reverses the GPIO mapping, not the meaning of the encoded symbol. Idle illumination is independently configured."
 });
+
+// Newer desktop behavior; keep the original teaching snapshot intact.
+codeLessons.push(...[
+  {
+    "id": "current-tx-settings-apply",
+    "level": "CURRENT APPLICATION",
+    "name": "Apply TX hardware settings through the capability gate",
+    "path": "application-source/gui_dev_v3/tx/settings.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "467-490",
+    "lang": "python",
+    "summary": "The newer TX Apply handler delegates to a gated state helper and reports whether the hardware commands were sent. A successful send is not proof that every hardware setting took effect.",
+    "lines": [
+      [
+        "        # Use the gated helper so DMA_MODE/PREAMBLE/CARRIER are only sent",
+        "Explain why firmware capability matters."
+      ],
+      [
+        "        # to DMA-capable firmware. Sending them to tx_non_dma.ino causes",
+        "Name DMA-capability-dependent settings."
+      ],
+      [
+        "        # 'TX_ERROR: unknown command' which disrupts the non-DMA blinking.",
+        "Describe the risk of unsupported commands."
+      ],
+      [
+        "        applied = self._state.apply_link_settings_from_ui(",
+        "Delegate to the TX app-state helper."
+      ],
+      [
+        "            freq=freq,",
+        "Pass the frequency setting."
+      ],
+      [
+        "            preamble=preamble,",
+        "Pass the preamble setting."
+      ],
+      [
+        "            gap=gap,",
+        "Pass the inter-chunk gap."
+      ],
+      [
+        "            fgap=fgap,",
+        "Pass the frame gap."
+      ],
+      [
+        "            active_low=active_low,",
+        "Pass the requested driver polarity."
+      ],
+      [
+        "            idle_on=idle_on,",
+        "Pass the requested idle optical state."
+      ],
+      [
+        "            intensity=intensity,",
+        "Pass the intensity setting."
+      ],
+      [
+        "            quiet=quiet,",
+        "Pass the quiet preference."
+      ],
+      [
+        "            dma_mode=dma_mode,",
+        "Pass the DMA preference."
+      ],
+      [
+        "        )",
+        "Finish the helper call."
+      ],
+      [
+        "        from PySide6.QtWidgets import QMessageBox",
+        "Import the Qt message box."
+      ],
+      [
+        "        if applied:",
+        "Check the helper result."
+      ],
+      [
+        "            QMessageBox.information(self, \"TX Settings\", \"Hardware settings were sent to the transmitter.\")",
+        "Report that settings were sent, not measured."
+      ],
+      [
+        "        else:",
+        "Handle an unsuccessful apply."
+      ],
+      [
+        "            QMessageBox.warning(",
+        "Open a warning message."
+      ],
+      [
+        "                self,",
+        "Use the current page as parent."
+      ],
+      [
+        "                \"TX Settings Not Applied\",",
+        "Label the failure."
+      ],
+      [
+        "                \"The transmitter is not connected or a serial write failed. \"",
+        "Identify disconnection or serial write failure."
+      ],
+      [
+        "                \"Check the TX connection and reapply the settings.\",",
+        "Suggest checking the connection and retrying."
+      ],
+      [
+        "            )",
+        "Finish the warning."
+      ]
+    ],
+    "concept": "The GUI must not send DMA-only settings blindly to a non-DMA transmitter."
+  },
+  {
+    "id": "current-rx-settings-order",
+    "level": "CURRENT APPLICATION",
+    "name": "Send RX settings in order and stop on failure",
+    "path": "application-source/gui_dev_v3/rx/settings.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "526-558",
+    "lang": "python",
+    "summary": "The newer receiver sends configuration commands sequentially. VREF_SET is last among configuration writes because the reference filter can settle slowly; optional calibration follows only if all writes succeed. This is a host-side write check, not a firmware acknowledgement guarantee.",
+    "lines": [
+      [
+        "        # Keep the established command order. In particular, VREF_SET stays",
+        "Explain the ordering contract."
+      ],
+      [
+        "        # last among configuration commands because firmware may block while",
+        "Identify why VREF_SET is delayed."
+      ],
+      [
+        "        # the reference filter settles. Stop immediately if the serial write",
+        "Require stopping after write failure."
+      ],
+      [
+        "        # fails so we never report a successful apply after a partial send.",
+        "Avoid a false success message."
+      ],
+      [
+        "        commands = [",
+        "Create the ordered command list."
+      ],
+      [
+        "            f\"FREQ={freq}\\n\",",
+        "Send the requested frequency."
+      ],
+      [
+        "            f\"PREAMBLE={preamble}\\n\",",
+        "Send preamble setting."
+      ],
+      [
+        "            f\"PHASE={phase}\\n\",",
+        "Send sampling phase."
+      ],
+      [
+        "            f\"MAJ={1 if maj else 0}\\n\",",
+        "Encode majority preference as 0 or 1."
+      ],
+      [
+        "            f\"REPORT={1 if rep else 0}\\n\",",
+        "Encode report preference."
+      ],
+      [
+        "            f\"INVERT={1 if inv else 0}\\n\",",
+        "Encode inversion preference; handling depends on firmware capability."
+      ],
+      [
+        "            f\"VREF_MARGIN={vref_margin}\\n\",",
+        "Send reference margin."
+      ],
+      [
+        "            f\"VREF_PWM_FS={vref_pwm}\\n\",",
+        "Send PWM full-scale setting."
+      ],
+      [
+        "            f\"VREF_SETTLE_MS={vref_settle}\\n\",",
+        "Send reference settling time."
+      ],
+      [
+        "            \"VREF_MODE=AUTO\\n\" if vref_auto else \"VREF_MODE=MANUAL\\n\",",
+        "Choose automatic or manual reference mode."
+      ],
+      [
+        "            f\"VREF_SET={vref_set}\\n\",",
+        "Send the reference target last."
+      ],
+      [
+        "        ]",
+        "Finish constructing the list."
+      ],
+      [
+        "        for command in commands:",
+        "Iterate in the established order."
+      ],
+      [
+        "            if not self._state.send_firmware_command(command):",
+        "Stop if a host serial write fails."
+      ],
+      [
+        "                self._show_toast(",
+        "Open a failure notification."
+      ],
+      [
+        "                    f\"Could not apply settings: serial write failed at {command.strip()}. \"",
+        "Identify the failed command."
+      ],
+      [
+        "                    \"Check the RX connection and reapply.\"",
+        "Suggest reconnecting and reapplying."
+      ],
+      [
+        "                )",
+        "Close the notification."
+      ],
+      [
+        "                return",
+        "Exit without sending subsequent commands."
+      ],
+      [
+        "",
+        "Separate the optional calibration step."
+      ],
+      [
+        "        if vref_auto and not self._state.send_firmware_command(\"VREF_CAL\\n\"):",
+        "In auto mode, try sending VREF_CAL."
+      ],
+      [
+        "            self._show_toast(",
+        "Open a calibration-specific warning."
+      ],
+      [
+        "                \"Settings were sent, but VREF_CAL could not be sent. \"",
+        "Distinguish sent settings from unsent calibration."
+      ],
+      [
+        "                \"Check the RX connection and retry calibration.\"",
+        "Suggest retrying calibration."
+      ],
+      [
+        "            )",
+        "Close the warning."
+      ],
+      [
+        "            return",
+        "Exit without declaring success."
+      ],
+      [
+        "",
+        "Separate successful completion."
+      ],
+      [
+        "        self._show_toast(\"Hardware settings sent to receiver\")",
+        "Report that commands were sent."
+      ]
+    ],
+    "concept": "A partial serial write sequence is not an atomic transaction. Earlier commands may already have been sent before a later one fails."
+  },
+  {
+    "id": "current-signal-history",
+    "level": "CURRENT APPLICATION",
+    "name": "Build a bounded receiver telemetry history",
+    "path": "application-source/gui_dev_v3/rx/signal_page.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "539-568",
+    "lang": "python",
+    "summary": "The newer Signal page clears stale history when disconnected or when the signal is empty. It limits sample appends by elapsed monotonic time and keeps the latest 60 values per history. These are backend PVo, Vref and margin values, not raw bit-rate OOK samples.",
+    "lines": [
+      [
+        "        if not state.serial_connected or _is_empty(state.signal):",
+        "Require a connected receiver and nonempty signal state."
+      ],
+      [
+        "            self._pvo_hist.clear()",
+        "Clear previous PVo values."
+      ],
+      [
+        "            self._vref_hist.clear()",
+        "Clear previous reference values."
+      ],
+      [
+        "            self._margin_hist.clear()",
+        "Clear previous margin values."
+      ],
+      [
+        "            self._signal_waveform.clear_data()",
+        "Clear the displayed waveform."
+      ],
+      [
+        "            self._last_sample_monotonic = None",
+        "Reset sample-time tracking."
+      ],
+      [
+        "            self._waveform_start_monotonic = None",
+        "Reset the history time origin."
+      ],
+      [
+        "            return",
+        "Do not append a disconnected sample."
+      ],
+      [
+        "",
+        "Separate the invalid-state path."
+      ],
+      [
+        "        now = time.monotonic()",
+        "Read a monotonic clock."
+      ],
+      [
+        "        if (",
+        "Check whether an earlier sample exists."
+      ],
+      [
+        "            self._last_sample_monotonic is not None",
+        "Use the last recorded sample time."
+      ],
+      [
+        "            and (now - self._last_sample_monotonic) * 1000 < self._sample_interval_ms",
+        "Skip if the configured interval has not elapsed."
+      ],
+      [
+        "        ):",
+        "Finish the interval check."
+      ],
+      [
+        "            return",
+        "Return without appending."
+      ],
+      [
+        "",
+        "Separate the append path."
+      ],
+      [
+        "        if self._waveform_start_monotonic is None:",
+        "Initialize the time origin on the first sample."
+      ],
+      [
+        "            self._waveform_start_monotonic = now",
+        "Set that origin to the current time."
+      ],
+      [
+        "        elapsed = now - self._waveform_start_monotonic",
+        "Compute elapsed time for the chart."
+      ],
+      [
+        "        sig = state.signal",
+        "Read the current backend signal state."
+      ],
+      [
+        "        self._signal_waveform.add_sample(",
+        "Append the backend values to the waveform widget."
+      ],
+      [
+        "            sig.pvo, sig.vref, sig.margin, elapsed_time=elapsed",
+        "Pass PVo, Vref, margin and elapsed time."
+      ],
+      [
+        "        )",
+        "Finish the widget call."
+      ],
+      [
+        "        self._pvo_hist.append(sig.pvo)",
+        "Append PVo to the history."
+      ],
+      [
+        "        self._vref_hist.append(sig.vref)",
+        "Append Vref to the history."
+      ],
+      [
+        "        self._margin_hist.append(sig.margin)",
+        "Append margin to the history."
+      ],
+      [
+        "        for history in (self._pvo_hist, self._vref_hist, self._margin_hist):",
+        "Apply the bound to each history."
+      ],
+      [
+        "            if len(history) > 60:",
+        "Check whether the history exceeds 60 entries."
+      ],
+      [
+        "                del history[:-60]",
+        "Drop all but the newest 60 values."
+      ],
+      [
+        "        self._last_sample_monotonic = now",
+        "Remember the append time."
+      ]
+    ],
+    "concept": "Telemetry visualization must distinguish a sampled voltage trend from an oscilloscope capture of individual optical symbols."
+  },
+  {
+    "id": "current-inspect-reference",
+    "level": "CURRENT APPLICATION",
+    "name": "Load a receiver reference file safely",
+    "path": "application-source/gui_dev_v3/rx/inspect_page.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "465-477",
+    "lang": "python",
+    "summary": "The receiver Inspect page lets the user choose the expected file for Method 2 comparison and shows a warning when file loading raises an operating-system error.",
+    "lines": [
+      [
+        "    def _on_inspect_load_ref(self) -> None:",
+        "Define the reference-load click handler."
+      ],
+      [
+        "        filepath, _ = QFileDialog.getOpenFileName(self, \"Load Expected Reference File\", \"\", \"All Files (*)\")",
+        "Open the file selection dialog."
+      ],
+      [
+        "        if filepath:",
+        "Proceed only if a path was selected."
+      ],
+      [
+        "            state = self._get_state()",
+        "Retrieve the receiver app state."
+      ],
+      [
+        "            if state:",
+        "Require the state object."
+      ],
+      [
+        "                try:",
+        "Start the guarded file-load operation."
+      ],
+      [
+        "                    state.load_expected_file(filepath)",
+        "Delegate reference loading to state."
+      ],
+      [
+        "                except OSError as exc:",
+        "Handle file access errors."
+      ],
+      [
+        "                    QMessageBox.warning(",
+        "Open a warning."
+      ],
+      [
+        "                        self,",
+        "Use this page as parent."
+      ],
+      [
+        "                        \"Reference File Unavailable\",",
+        "Identify the reference-file failure."
+      ],
+      [
+        "                        f\"The selected file could not be loaded for Method 2 comparison.\\\\n\\\\n{exc}\",",
+        "Show the error in the Method 2 context."
+      ],
+      [
+        "                    )",
+        "Finish the warning."
+      ]
+    ],
+    "concept": "The expected reference is separate from the received file. Choosing a reference is not proof of successful reception."
+  },
+  {
+    "id": "current-inspect-bytes",
+    "level": "CURRENT APPLICATION",
+    "name": "Choose which bytes the receiver inspector displays",
+    "path": "application-source/gui_dev_v3/rx/inspect_page.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "634-650",
+    "lang": "python",
+    "summary": "The Byte Explorer guards the selected chunk index, uses received bytes when present and otherwise falls back to expected bytes, then resizes its table. Displayed bytes therefore do not always originate from a received optical payload.",
+    "lines": [
+      [
+        "    def _populate_byte_explorer(self, index: int) -> None:",
+        "Define the selected-chunk viewer update."
+      ],
+      [
+        "        \"\"\"Populate the byte explorer table for the selected chunk.\"\"\"",
+        "Describe the table operation."
+      ],
+      [
+        "        if index < 0 or index >= len(self._current_chunks):",
+        "Reject an invalid chunk index."
+      ],
+      [
+        "            self.byte_table.setRowCount(0)",
+        "Clear the table when no valid chunk is selected."
+      ],
+      [
+        "            return",
+        "Return without indexing the list."
+      ],
+      [
+        "",
+        "Separate the selection guard."
+      ],
+      [
+        "        chunk = self._current_chunks[index]",
+        "Retrieve the selected chunk record."
+      ],
+      [
+        "        data = chunk.received if chunk.received else chunk.expected",
+        "Prefer received bytes; otherwise use expected bytes."
+      ],
+      [
+        "        ",
+        "Separate the source selection from table rendering."
+      ],
+      [
+        "        self.byte_table.blockSignals(True)",
+        "Temporarily suppress table signals."
+      ],
+      [
+        "        if self.byte_table.rowCount() != len(data):",
+        "Compare the existing row count."
+      ],
+      [
+        "            self.byte_table.setRowCount(len(data))",
+        "Resize the table to the selected byte count."
+      ],
+      [
+        "",
+        "Separate table preparation from row rendering."
+      ],
+      [
+        "        for i, val in enumerate(data):",
+        "Enumerate each byte and its index."
+      ],
+      [
+        "            # Offset",
+        "Begin the offset column."
+      ],
+      [
+        "            offset_item = self.byte_table.item(i, 0)",
+        "Look up the current offset cell."
+      ],
+      [
+        "            offset_txt = f\"+0x{i:02X}\"",
+        "Format the byte offset in hexadecimal."
+      ]
+    ],
+    "concept": "A viewer can show reference bytes even when no received bytes are available. Inspect the provenance before interpreting the displayed hex values."
+  }
+]);

@@ -2,6 +2,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 const require=createRequire(resolve('package.json'));
 const {chromium,firefox,webkit}=require('playwright');
 const base=new URL(process.env.ACADEMY_LIVE_URL);
@@ -109,6 +110,24 @@ for(const engine of [chromium,firefox,webkit]){
   const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:1366,height:900}});
   await test(page,'chromium-static','Exact deployment manifest and security headers',async()=>{
    const response=await page.request.get(new URL('academy-release.json',base).href);assert.equal(response.status(),200);report.manifest=await response.json();assert.equal(report.manifest.commit,expected);const home=await page.request.get(base.href);report.headers=home.headers();for(const h of ['content-security-policy','x-content-type-options','x-frame-options','referrer-policy','permissions-policy','x-robots-tag'])assert.ok(report.headers[h],'Missing header '+h);
+  });
+  await test(page,'chromium-static','Published build file SHA-256 verification',async()=>{
+   const response=await page.request.get(new URL('academy-integrity.json',base).href,{maxRedirects:0});assert.equal(response.status(),200);
+   const manifest=await response.json();assert.equal(manifest.schema,1);assert.equal(manifest.algorithm,'SHA-256');assert.equal(manifest.commit,expected);
+   assert.ok(Array.isArray(manifest.files)&&manifest.files.length>10&&manifest.files.length<=200);
+   const seen=new Set();let totalBytes=0;
+   for(const file of manifest.files){
+    assert.ok(typeof file.path==='string'&&file.path.split('/').every(part=>part.length>0&&part!=='.'&&part!=='..'&&/^[a-zA-Z0-9_.-]+$/.test(part)), 'Invalid build path');
+    assert.ok(!seen.has(file.path),'Duplicate path');seen.add(file.path);
+    assert.ok(Number.isSafeInteger(file.bytes)&&file.bytes>=0&&file.bytes<=8*1024*1024);
+    assert.match(file.sha256,/^[a-f0-9]{64}$/);
+    totalBytes+=file.bytes;assert.ok(totalBytes<=32*1024*1024);
+    const resource=await page.request.get(new URL(file.path,base).href,{maxRedirects:0});
+    assert.equal(resource.status(),200,file.path);const bytes=await resource.body();
+    assert.equal(bytes.length,file.bytes,'Byte count '+file.path);assert.equal(createHash('sha256').update(bytes).digest('hex'),file.sha256,'SHA-256 '+file.path);
+   }
+   for(const required of ['index.html','academy-release.json','guide/index.html','review/index.html','sitemap.xml'])assert.ok(seen.has(required),'Missing '+required);
+   report.integrity={commit:manifest.commit,files:seen.size,totalBytes,method:'Hosted decoded response bytes compared with published manifest; not a signed attestation'};
   });
   await test(page,'chromium-static','No JavaScript guide and review',async()=>{await go(page,'','noscript main');await page.getByRole('link',{name:'Read the learning guide'}).click();await page.getByRole('heading',{name:'OpenVLC Academy learning guide'}).waitFor();await go(page,'review/','main');await page.getByRole('heading',{name:'Review the Academy'}).waitFor();await screenshot(page,'chromium-static-review');});
   await page.close();

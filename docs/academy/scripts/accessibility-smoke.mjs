@@ -38,6 +38,8 @@ try{
     for(const [button,label] of [['Use sample file','configure'],['Prepare transmission','transmit'],['Start transmission','receive'],['Repeat full round','recovered'],['Inspect reference comparison','compare']]){
      await page.getByRole('button',{name:button,exact:true}).click();await scan(page,width,route+'/'+label);
     }
+   }else if(route==='practice'){
+    await scan(page,width,route+'/unanswered');await page.locator('.practice-answer-options button').first().click();await page.getByRole('button',{name:'CHECK ANSWER'}).click();await scan(page,width,route+'/incorrect');await page.getByRole('button',{name:'NEXT QUESTION'}).click();await page.locator('.practice-answer-options button').nth(2).click();await page.getByRole('button',{name:'CHECK ANSWER'}).click();await scan(page,width,route+'/correct');
    }else if(route==='hardware'){
     await scan(page,width,route+'/normal');
     await page.getByLabel('Driver polarity').selectOption('active-low');await page.getByLabel('Output mode').selectOption('idle');await scan(page,width,route+'/idle');

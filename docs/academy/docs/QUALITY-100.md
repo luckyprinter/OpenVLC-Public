@@ -24,3 +24,7 @@ The strict hosted d77f9cc run passed 56/58 checks with zero console/network erro
 ## Appearance and compact navigation
 
 Use system/light/dark appearance with scoped local persistence and live system preference changes. Apply tokens consistently to status backgrounds and syntax highlighting. The no-JavaScript guide follows the system preference. The hardware page uses a native component picker on narrow viewports. CI scans both color schemes, with actual hosted persistence checks. Automated scans are not proof of complete WCAG conformance.
+
+## Learner and release evidence
+
+The prior 5171d13 deployment passed 76/76 hosted checks and 132 build accessibility states with zero violations. Practice now records only the latest completed local result, provides explicit download and scoped clearing, announces progress and directs keyboard focus to feedback and the next question. The independent review worksheet distinguishes observed human outcomes from automation. Git build provenance uses the canonical checkout rather than an unrelated caller workflow SHA. Manual learner, screen-reader, field performance, production Pages and complete newer-source teaching review remain open until independently evidenced.

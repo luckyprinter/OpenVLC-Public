@@ -533,3 +533,12 @@
  .mobile-extra-links>span{font:.7rem var(--mono);color:var(--muted);padding:.45rem .2rem}
  .academy-header .mobile-extra-links button{font-weight:550}
 }
+
+/* Practice: readable response targets, focus states and explicit local records. */
+.practice-answer-options>button{min-height:56px}.practice-answer-options>button>span,.practice-feedback>p,.practice-results>p{font-size:.9375rem;line-height:1.65}
+.practice-progress-meta{font-size:.75rem;letter-spacing:0}.practice-submit,.practice-feedback-actions>button,.practice-review-link,.practice-last button{min-height:44px;font-size:.78rem;line-height:1.35}
+.practice-submit:disabled{opacity:1;color:var(--dim);background:var(--panel3);border-style:dashed;cursor:not-allowed}
+.practice-feedback>b{display:block;font-size:.85rem;font-weight:700}.practice-feedback.is-correct>b{color:var(--success)}
+.practice-result-list>div{flex-wrap:wrap;gap:.5rem}.practice-review-link,.practice-last button{border:1px solid var(--line-strong);border-radius:.4rem;padding:.4rem .65rem;background:var(--panel);color:var(--ink);cursor:pointer}
+.practice-last{padding:.8rem;border:1px solid var(--line);background:var(--recess);border-radius:.5rem;margin:.9rem 0;font-size:.875rem}.practice-last>div{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.practice-feedback>b:focus,.practice-results h3:focus,.code-practice-lab h4:focus{outline:2px solid var(--amber);outline-offset:4px}

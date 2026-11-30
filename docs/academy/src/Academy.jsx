@@ -14,6 +14,7 @@ import {stages,paths,appScreens,settingCatalog,dataTopics,topicNotes} from './le
 import {AppearanceControl,useAppearance} from './AppearanceControl.jsx';
 import {ErrorBoundary} from './ErrorBoundary.jsx';
 import {ResumeCard,ProgressMeter} from './LearningDashboard.jsx';
+import {createAttempt,readAttempt,saveAttempt,downloadAttempt,clearAttempt} from './practiceResults.js';
 import {readProgress,writeProgress,validLessonIndex} from './progressModel.js';
 const LearningDashboard = React.lazy(() => import('./LearningDashboard.jsx'));
 const HardwareLab = React.lazy(() => import('./HardwareLab.jsx'));
@@ -226,25 +227,22 @@ const practiceQuestions = [
 ];
 
 function CodePracticeLab({onOpenCode}){
- const [index,setIndex]=useState(0);
- const [selected,setSelected]=useState('');
- const [checked,setChecked]=useState(false);
- const [answers,setAnswers]=useState({});
- const [finished,setFinished]=useState(false);
- const q=practiceQuestions[index];
- const score=Object.values(answers).filter(Boolean).length;
- const answered=Object.keys(answers).length;
- const check=()=>{if(!selected)return;setAnswers(v=>({...v,[index]:selected===q.answer}));setChecked(true)};
- const next=()=>{if(index===practiceQuestions.length-1){setFinished(true);return;}setIndex(v=>v+1);setSelected('');setChecked(false)};
- const restart=()=>{setIndex(0);setSelected('');setChecked(false);setAnswers({});setFinished(false)};
- if(finished)return <div className="code-practice-lab practice-results"><div className="eyebrow">PRACTICE COMPLETE · SOURCE-BASED REVIEW</div><h3>{score} / {practiceQuestions.length} <i>correct.</i></h3><p>You completed the source-grounded OpenVLC code reasoning check. Review any missed topics and open the related code lesson before trying again.</p><div className="practice-result-list">{practiceQuestions.map((item,i)=><div key={item.id} className={answers[i]?'result-correct':'result-wrong'}><span>{String(i+1).padStart(2,'0')}</span><b>{item.title}</b><small>{answers[i]?'CORRECT':'REVIEW'}</small></div>)}</div><button className="practice-submit" onClick={restart}>RETRY THE PRACTICE <RefreshCw size={14}/></button></div>;
+ const [index,setIndex]=useState(0),[selected,setSelected]=useState(''),[checked,setChecked]=useState(false),[answers,setAnswers]=useState({}),[finished,setFinished]=useState(false),[last,setLast]=useState(readAttempt),[attempt,setAttempt]=useState(null),[saved,setSaved]=useState(true);
+ const questionHeading=React.useRef(null),feedbackHeading=React.useRef(null),resultHeading=React.useRef(null);
+ const q=practiceQuestions[index],score=Object.values(answers).filter(Boolean).length,answered=Object.keys(answers).length;
+ const focusAfter=ref=>requestAnimationFrame(()=>ref.current?.focus());
+ const check=()=>{if(!selected||checked)return;setAnswers(v=>({...v,[index]:selected===q.answer}));setChecked(true);focusAfter(feedbackHeading);};
+ const next=()=>{if(!checked)return;if(index===practiceQuestions.length-1){const result=createAttempt(practiceQuestions,answers);setAttempt(result);setSaved(saveAttempt(result));setLast(result);setFinished(true);focusAfter(resultHeading);return;}setIndex(v=>v+1);setSelected('');setChecked(false);focusAfter(questionHeading);};
+ const restart=()=>{setIndex(0);setSelected('');setChecked(false);setAnswers({});setFinished(false);focusAfter(questionHeading);};
+ if(finished)return <div className="code-practice-lab practice-results"><div className="eyebrow">PRACTICE COMPLETE · SOURCE-BASED REVIEW</div><h3 ref={resultHeading} tabIndex={-1}>{score} / {practiceQuestions.length} <i>correct.</i></h3><p>This is a self-directed learning check, not independent assessment or certification. Review missed topics, then try again.</p><div className="practice-result-list">{practiceQuestions.map((item,i)=><div key={item.id} className={answers[i]?'result-correct':'result-wrong'}><span>{String(i+1).padStart(2,'0')}</span><b>{item.title}</b><small>{answers[i]?'CORRECT':'REVIEW'}</small>{item.lesson&&<button className="practice-review-link" onClick={()=>onOpenCode(item.lesson)}>Review source</button>}</div>)}</div><p role="status">{saved?'Latest result saved on this device.':'Result could not be saved; you can still export it.'}</p><div className="practice-feedback-actions"><button className="practice-submit" onClick={()=>downloadAttempt(attempt)} disabled={!attempt}>EXPORT RESULT</button><button className="practice-submit" onClick={restart}>RETRY THE PRACTICE <RefreshCw size={14} aria-hidden="true"/></button></div></div>;
  return <div className="code-practice-lab">
   <div className="practice-lab-head"><div><span className="eyebrow">SOURCE-BASED CODE REASONING</span><h3>Can you predict what the prototype does?</h3></div><span className="practice-level">{q.level}</span></div>
+  {last&&index===0&&!checked&&<aside className="practice-last"><span>Latest completed attempt: <b>{last.score} / {last.total}</b></span><div><button onClick={()=>downloadAttempt(last)}>Export latest result</button><button onClick={()=>{if(clearAttempt())setLast(null);else setSaved(false);}}>Clear latest result</button></div>{!saved&&<p role="status">Local storage is unavailable.</p>}</aside>}
   <div className="practice-progress-meta"><span>QUESTION {String(index+1).padStart(2,'0')} / {String(practiceQuestions.length).padStart(2,'0')}</span><span>{score} CORRECT · {answered} ANSWERED</span></div>
-  <div className="practice-progress"><span style={{width:((index+1)/practiceQuestions.length*100)+'%'}}/></div>
-  <div className="practice-topic">{q.topic}</div><h4>{q.title}</h4><p className="practice-scenario">{q.scenario}</p>
-  <div className="practice-answer-options">{q.options.map(([value,label])=><button key={value} disabled={checked} className={(selected===value?'selected ':'')+(checked&&value===q.answer?'correct ':'')+(checked&&selected===value&&selected!==q.answer?'incorrect':'')} onClick={()=>setSelected(value)}><i>{value.toUpperCase()}</i><span>{label}</span>{checked&&value===q.answer&&<Check size={15}/>}</button>)}</div>
-  {!checked?<button className="practice-submit" disabled={!selected} onClick={check}>CHECK ANSWER <ArrowRight size={14}/></button>:<div className={'practice-feedback '+(selected===q.answer?'is-correct':'is-incorrect')}><b>{selected===q.answer?'CORRECT':'NOT QUITE'}</b><p>{q.explanation}</p><div className="practice-reference-list">{q.sources.map((s,i)=><a key={i} href={link(s.path,APP,s.lines)} target="_blank" rel="noreferrer">{s.label} · {formatLines(s.lines)} <ArrowUpRight size={12}/></a>)}</div><div className="practice-feedback-actions">{q.lesson&&<button onClick={()=>onOpenCode(q.lesson)}><Code2 size={13}/> OPEN CODE LESSON</button>}<button className="next-question" onClick={next}>{index===practiceQuestions.length-1?'SEE RESULTS':'NEXT QUESTION'} <ArrowRight size={13}/></button></div></div>}
+  <div className="practice-progress" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={practiceQuestions.length} aria-valuenow={answered}><span style={{width:(answered/practiceQuestions.length*100)+'%'}}/></div>
+  <div className="practice-topic">{q.topic}</div><h4 ref={questionHeading} tabIndex={-1}>{q.title}</h4><p className="practice-scenario">{q.scenario}</p>
+  <div className="practice-answer-options" role="group" aria-label="Answer choices">{q.options.map(([value,label])=><button key={value} aria-pressed={selected===value} disabled={checked} className={(selected===value?'selected ':'')+(checked&&value===q.answer?'correct ':'')+(checked&&selected===value&&selected!==q.answer?'incorrect':'')} onClick={()=>setSelected(value)}><i>{value.toUpperCase()}</i><span>{label}</span>{checked&&value===q.answer&&<Check size={15} aria-hidden="true"/>}</button>)}</div>
+  {!checked?<button className="practice-submit" disabled={!selected} onClick={check}>CHECK ANSWER <ArrowRight size={14} aria-hidden="true"/></button>:<div className={'practice-feedback '+(selected===q.answer?'is-correct':'is-incorrect')}><b ref={feedbackHeading} tabIndex={-1}>{selected===q.answer?'CORRECT':'NOT QUITE'}</b><p>{q.explanation}</p><div className="practice-reference-list">{q.sources.map((s,i)=><a key={i} href={link(s.path,APP,s.lines)} target="_blank" rel="noreferrer">{s.label} · {formatLines(s.lines)} <ArrowUpRight size={12} aria-hidden="true"/></a>)}</div><div className="practice-feedback-actions">{q.lesson&&<button onClick={()=>onOpenCode(q.lesson)}><Code2 size={13} aria-hidden="true"/> OPEN CODE LESSON</button>}<button className="next-question" onClick={next}>{index===practiceQuestions.length-1?'SEE RESULTS':'NEXT QUESTION'} <ArrowRight size={13} aria-hidden="true"/></button></div></div>}
  </div>
 }
 

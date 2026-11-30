@@ -41,6 +41,7 @@ jobs:
       - run: npm run test:source -- ../..
       - run: npm run build
       - run: npm run test:budget
+      - run: npm run test:integrity
       - name: Record production dependency audit
         run: |
           mkdir -p artifacts

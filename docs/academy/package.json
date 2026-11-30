@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build && node scripts/build-guide.mjs",
+    "build": "vite build && node scripts/build-guide.mjs && node scripts/build-integrity.mjs write",
     "preview": "vite preview --host 0.0.0.0",
     "test:visual": "node scripts/visual-smoke.mjs",
     "test": "node --test",
@@ -14,7 +14,8 @@
     "test:a11y": "node scripts/accessibility-smoke.mjs",
     "test:cross-browser": "node scripts/cross-browser-smoke.mjs",
     "test:performance": "node scripts/performance-smoke.mjs",
-    "test:release": "node scripts/release-smoke.mjs"
+    "test:release": "node scripts/release-smoke.mjs",
+    "test:integrity": "node scripts/build-integrity.mjs verify"
   },
   "dependencies": {
     "framer-motion": "^11.18.2",

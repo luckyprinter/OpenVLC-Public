@@ -54,6 +54,16 @@ try{
      const tab=page.getByRole('tab',{name,exact:true});
      await tab.click();
      await scan(page,width,route+'/'+name);
+     if(name==='SETTINGS'){
+      await page.locator('.settings-apply-lab summary').click();
+      await scan(page,width,route+'/settings-experiment-rx');
+      await page.getByRole('button',{name:'TRANSMITTER',exact:true}).click();
+      await page.locator('.settings-apply-lab summary').click();
+      await page.getByLabel('Connected firmware supports DMA').check();
+      await page.getByLabel('Simulated serial write failure').selectOption('CONFIG?');
+      await page.getByRole('button',{name:'Run modeled Apply'}).click();
+      await scan(page,width,route+'/settings-experiment-tx-failure');
+     }
     }
    }else await scan(page,width,route);
   }

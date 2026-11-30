@@ -1569,3 +1569,188 @@ codeLessons.push(...[
     "concept": "A viewer can show reference bytes even when no received bytes are available. Inspect the provenance before interpreting the displayed hex values."
   }
 ]);
+
+codeLessons.push(...[
+  {
+    "id": "current-tx-state-apply",
+    "name": "Guard TX Apply and separate simulation from physical writes",
+    "level": "CURRENT APPLICATION",
+    "path": "application-source/gui_dev_v3/tx_app_state.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "275-294",
+    "lang": "python",
+    "summary": "The newer state helper updates simulator parameters in simulated mode. Physical Apply requires an idle connected controller, delegates link configuration, and sends intensity only if that succeeds.",
+    "lines": [
+      [
+        "        if mode == \"simulated\":",
+        "Choose the simulation branch."
+      ],
+      [
+        "            self.update_simulation_params(",
+        "Update simulator settings."
+      ],
+      [
+        "                symbol_hz=freq,",
+        "Pass the frequency."
+      ],
+      [
+        "                preamble_bits=preamble,",
+        "Pass the preamble length."
+      ],
+      [
+        "                post_frame_idle_ms=gap,",
+        "Pass the final-frame idle gap."
+      ],
+      [
+        "                frame_gap_ms=fgap,",
+        "Pass the per-frame gap."
+      ],
+      [
+        "                active_low=active_low,",
+        "Pass driver polarity."
+      ],
+      [
+        "                idle_on=idle_on,",
+        "Pass the idle state."
+      ],
+      [
+        "                cal_intensity_pct=intensity,",
+        "Pass calibration intensity."
+      ],
+      [
+        "                quiet_mode=quiet,",
+        "Pass quiet mode."
+      ],
+      [
+        "            )",
+        "Finish simulation parameter updates."
+      ],
+      [
+        "            return True",
+        "Return success for this local simulator update."
+      ],
+      [
+        "        if physical is None or getattr(physical, \"is_transmitting\", False):",
+        "Reject a missing or transmitting physical backend."
+      ],
+      [
+        "            return False",
+        "Return failure."
+      ],
+      [
+        "        ctrl = getattr(physical, \"_controller\", None)",
+        "Find the physical backend controller."
+      ],
+      [
+        "        if ctrl is None or not ctrl.is_connected:",
+        "Require a connected controller."
+      ],
+      [
+        "            return False",
+        "Return failure for missing or disconnected controller."
+      ],
+      [
+        "        if not ctrl.apply_4b5b_settings(freq=freq, gap=gap, fgap=fgap, active_low=active_low, idle_on=idle_on, quiet=quiet):",
+        "Apply link settings through the controller."
+      ],
+      [
+        "            return False",
+        "Stop if the link settings write sequence failed."
+      ],
+      [
+        "        return physical.send_command(f\"INTENSITY={intensity}\")",
+        "Send intensity only after link configuration succeeds."
+      ]
+    ],
+    "concept": "Simulation success is not evidence that hardware was configured; disconnected or busy physical TX is rejected."
+  },
+  {
+    "id": "current-tx-controller-gate",
+    "name": "Gate DMA-only serial commands and stop on write failure",
+    "level": "CURRENT APPLICATION",
+    "path": "application-source/gui_dev_v3/serial/controllers.py",
+    "ref": "e79b4d19eb1f7c5248983bdfda954695b4685a96",
+    "range": "148-166",
+    "lang": "python",
+    "summary": "The controller reads the persisted DMA preference but adds DMA_MODE, PREAMBLE and CARRIER only if the connected firmware is DMA-capable. It then sends commands in order and reports a serial write failure.",
+    "lines": [
+      [
+        "        # Gate DMA-only commands to DMA-capable firmware only",
+        "State the capability boundary."
+      ],
+      [
+        "        if self.dma_capable:",
+        "Check detected DMA capability."
+      ],
+      [
+        "            commands.append(f\"DMA_MODE={1 if dma_mode else 0}\")",
+        "Encode the persisted DMA preference."
+      ],
+      [
+        "            preamble_bits = int(mgr.get(\"link/preamble_bits\", 64))",
+        "Read the persisted preamble length."
+      ],
+      [
+        "            carrier_hz    = int(mgr.get(\"link/carrier_hz\", 30000))",
+        "Read the persisted carrier frequency."
+      ],
+      [
+        "            commands.append(f\"PREAMBLE={preamble_bits}\")",
+        "Append the preamble command."
+      ],
+      [
+        "            commands.append(f\"CARRIER={carrier_hz}\")",
+        "Append the carrier command."
+      ],
+      [
+        "",
+        "Separate gated commands from common configuration query."
+      ],
+      [
+        "        commands.append(\"CONFIG?\")",
+        "Append CONFIG? for the controller."
+      ],
+      [
+        "        for cmd in commands:",
+        "Iterate over each command."
+      ],
+      [
+        "            if cmd == \"CONFIG?\":",
+        "Check for the configuration query."
+      ],
+      [
+        "                self._stream_timing = (freq, gap, fgap)",
+        "Update local stream timing before this query."
+      ],
+      [
+        "            if not self.send_line(cmd):",
+        "Test the serial write result."
+      ],
+      [
+        "                self.status(",
+        "Start failure reporting."
+      ],
+      [
+        "                    \"Settings apply failed\",",
+        "Identify the failed Apply."
+      ],
+      [
+        "                    f\"Serial write failed at {cmd}\",",
+        "Name the failed command."
+      ],
+      [
+        "                    state=\"error\",",
+        "Mark an error state."
+      ],
+      [
+        "                )",
+        "Finish the status call."
+      ],
+      [
+        "                return False",
+        "Return failure immediately."
+      ]
+    ],
+    "concept": "Capability and preference are separate inputs; do not infer firmware support from a UI toggle."
+  }
+]);

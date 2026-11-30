@@ -40,3 +40,7 @@ The 18efea4 build passed 32 unit tests, 140 axe states, integrity for 31 files, 
 ## Newer desktop settings and viewer lessons
 
 The c6c0312 build passed the skip control hit-test, 32 unit tests and 140 axe states. Five additional line-exact lessons cover newer TX Apply capability gating, RX ordered writes and partial-failure semantics, bounded telemetry history, Inspect reference loading and the Byte Explorer's received/reference fallback. The Atlas labels these as the newer pinned e79b4d19 revision and links into Code Studio, without changing the old baseline's claims. A successful serial write is not equivalent to firmware acknowledgement or measurement. Complete newer-source pedagogical review remains open.
+
+### Interactive settings experiment
+
+The Atlas settings tab contains an opt-in modeled command trace for a connected, idle physical TX/RX. It separates persisted DMA preference from detected firmware capability, shows VREF_SET ordering and conditional VREF_CAL, and explicitly marks sent, failed and skipped host writes without implying hardware acknowledgement or rollback. The TX state and controller excerpts are line-exact against e79b4d19. Unit and browser checks exercise capability gating and partial failures; accessibility scans cover the expanded RX and TX failure experiments. Fixed values are illustrative, not a live device configuration.

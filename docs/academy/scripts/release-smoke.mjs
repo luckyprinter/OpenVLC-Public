@@ -123,6 +123,26 @@ try{
  await page.goto(base+'#atlas');await page.getByRole('tab',{name:'SETTINGS',exact:true}).click();await page.getByRole('link',{name:'Read the newer Apply handler'}).click();await page.getByRole('heading',{name:'Send RX settings in order and stop on failure'}).waitFor();
  await page.goto(base+'#atlas');await page.getByRole('tab',{name:'SIGNAL & DATA',exact:true}).click();await page.getByRole('link',{name:'Byte Explorer provenance'}).click();await page.getByRole('heading',{name:'Choose which bytes the receiver inspector displays'}).waitFor();
  reports.push({check:'Atlas links to verified newer settings and viewer code lessons',result:'pass'});
+ await page.goto(base+'#atlas');await page.getByRole('tab',{name:'SETTINGS',exact:true}).click();
+ await page.locator('.settings-apply-lab summary').click();
+ await page.getByLabel('Automatic Vref mode').check();
+ await page.getByLabel('Simulated serial write failure').selectOption('VREF_SET=1700');
+ await page.getByRole('button',{name:'Run modeled Apply'}).click();
+ await page.getByText('Apply stopped at VREF_SET=1700',{exact:true}).waitFor();
+ assert.equal(await page.locator('.settings-apply-trace li[data-state=skipped]').count(),1);
+ assert.match(await page.locator('.settings-apply-trace li[data-state=skipped]').innerText(),/VREF_CAL/);
+ await page.getByLabel('Simulated serial write failure').selectOption('');
+ await page.getByRole('button',{name:'Run modeled Apply'}).click();await page.getByText('All modeled writes sent',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'TRANSMITTER',exact:true}).click();await page.locator('.settings-apply-lab summary').click();
+ await page.getByLabel('Persisted DMA preference enabled').check();
+ assert.equal(await page.locator('.settings-apply-trace code').filter({hasText:'DMA_MODE='}).count(),0);
+ await page.getByLabel('Connected firmware supports DMA').check();
+ await page.getByLabel('Simulated serial write failure').selectOption('CONFIG?');
+ await page.getByRole('button',{name:'Run modeled Apply'}).click();
+ assert.match(await page.locator('.settings-apply-trace li[data-state=skipped]').innerText(),/INTENSITY=35/);
+ assert.equal(await page.locator('.settings-apply-trace li[data-state=failed]').count(),1);
+ await page.screenshot({path:'artifacts/settings-apply-390.png',fullPage:true});
+ reports.push({check:'Modeled TX capability gating, RX calibration order and partial-write failure',result:'pass'});
  await page.close();
 }finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile('artifacts/release-smoke.json',JSON.stringify(reports,null,2));}
 console.log(JSON.stringify(reports,null,2));

@@ -14,3 +14,55 @@
 @media(forced-colors:active){.academy-shell :is(button,a,input,select):focus-visible{outline:2px solid Highlight}.academy-shell :is([aria-pressed=true],[aria-selected=true],[aria-current]){border:2px solid Highlight}.learning-meter>span{background:Highlight;forced-color-adjust:none}}
 
 :root[data-appearance=dark] :is(.trace-tabs,.atlas-main-tabs,.atlas-role-tabs,.code-lesson-list,.source-map-tabs) button.active{background:var(--accent-surface);color:var(--amber)}
+
+/* Responsive redesign preview. Classic light/dark/system remain unchanged;
+   custom modes resolve to dark so existing accessibility rules still apply. */
+:root[data-palette=graphite]{
+ --bg:#0b1018;--recess:#101924;--panel:#121c28;--panel2:#192430;--panel3:#22303e;
+ --line:#2d4151;--line-strong:#8296a8;--ink:#f2f5f8;--muted:#a4b6c7;--dim:#9aafc1;
+ --amber:#19b8cf;--accent-surface:#173744;--accent-line:#19b8cf;--on-accent:#07151b;
+ --success:#83d5af;--coral:#ff987d;--blue:#82b9ed;--violet:#d6b9fa;--blue-surface:#233b55;
+ --success-surface:#203d32;--error-surface:#472d2d;--accent-hover:#79e2ec;--optical-warm:#f3b95f;
+}
+:root[data-palette=mint]{
+ --bg:#0b1118;--recess:#101a22;--panel:#111c25;--panel2:#16242e;--panel3:#1c2c36;
+ --line:#293b46;--line-strong:#82959e;--ink:#edf3f4;--muted:#a0b0b8;--dim:#9baeb7;
+ --amber:#7dd7c7;--accent-surface:#20353d;--accent-line:#7dd7c7;--on-accent:#0b171c;
+ --success:#91d6ac;--coral:#ff987d;--blue:#82b9ed;--violet:#d6b9fa;--accent-hover:#a4eddf;
+ --optical-warm:#ffbd70;
+}
+:root[data-palette=graphite] :is(.hero-model,.journey-content,.path-card,.code-lesson,.atlas-detail-card,.deep-file-detail,.code-practice-lab,.home-start-grid button){border-radius:16px}
+:root[data-palette=graphite] .home-start-grid button{background:var(--panel)}
+:root[data-palette=graphite] .model-lamp{color:var(--optical-warm)}
+.header-appearance{display:none}
+@media(min-width:1440px){
+ :root[data-palette=graphite] .academy-shell{padding-inline-start:248px}
+ :root[data-palette=graphite] .academy-header{position:fixed;inset:0 auto 0 0;width:248px;height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:18px;padding:24px 18px;overflow-y:auto;border:0;border-right:1px solid var(--line);background:var(--panel)}
+ :root[data-palette=graphite] .academy-header nav{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ :root[data-palette=graphite] .academy-header nav button{min-height:48px;padding:12px;text-align:left;font:600 .875rem/1.35 system-ui,sans-serif;white-space:normal;letter-spacing:0;background:var(--panel2);border-radius:8px;color:var(--ink)}
+ :root[data-palette=graphite] .academy-header nav button.active{background:var(--accent-surface);color:var(--amber)}
+ :root[data-palette=graphite] .academy-header nav button.active::after{inset:5px auto 5px 0;width:3px;height:auto}
+ :root[data-palette=graphite] .academy-header .academy-brand{letter-spacing:.04em}
+ :root[data-palette=graphite] .academy-search-trigger{width:100%;display:flex;justify-content:flex-start;gap:10px;padding:10px 12px;background:var(--panel2);border-radius:8px;flex:none}
+ :root[data-palette=graphite] .academy-search-trigger::after{content:'Search Academy';font-size:.875rem}
+ :root[data-palette=graphite] .header-appearance{display:block;margin-top:auto}
+ :root[data-palette=graphite] .header-appearance label{display:grid;gap:6px}
+ :root[data-palette=graphite] .header-appearance select{width:100%;min-width:0;max-width:100%;font-size:.8125rem}
+ :root[data-palette=graphite] .academy-hero{padding:64px 44px;min-height:520px;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ :root[data-palette=graphite] .academy-hero h1{font-size:clamp(56px,5vw,84px);line-height:1;letter-spacing:-.055em}
+ :root[data-palette=graphite] .hero-buttons{flex-wrap:wrap;gap:12px}
+ :root[data-palette=graphite] .hero-stats{flex-wrap:wrap;gap:18px}
+ :root[data-palette=graphite] :is(.home-start,.journey-section,.paths-section,.code-studio,.academy-footer){padding-inline:44px}
+ :root[data-palette=graphite] .home-start{display:block}
+ :root[data-palette=graphite] .home-start>div:first-child{margin-bottom:24px}
+ :root[data-palette=graphite] .home-start-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+}
+@media(max-width:720px){
+ :root[data-palette=graphite] .academy-hero{padding-block:32px;gap:24px}
+ :root[data-palette=graphite] .academy-hero h1{font-size:clamp(2.4rem,11vw,3.65rem);line-height:1.04;letter-spacing:-.045em}
+ :root[data-palette=graphite] .hero-buttons{display:grid;gap:10px}
+ :root[data-palette=graphite] .hero-buttons button{width:100%;min-height:48px;justify-content:center;border-radius:10px}
+ :root[data-palette=graphite] .home-start-grid button{border-radius:16px;min-height:100px}
+ .appearance-control select{max-width:100%}
+ .academy-header nav.open{max-height:calc(100dvh - 64px);overflow-y:auto}
+}

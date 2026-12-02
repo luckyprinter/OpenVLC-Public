@@ -7,4 +7,4 @@ export function useAppearance(){
  const choose=value=>{setMode(value);setSaved(saveAppearance(value));};
  return {mode,choose,saved};
 }
-export function AppearanceControl({appearance}){return <div className="appearance-control"><label>Appearance<select value={appearance.mode} onChange={e=>appearance.choose(e.target.value)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>{!appearance.saved&&<small role="status">Preference applies now but could not be saved.</small>}</div>}
+export function AppearanceControl({appearance}){return <div className="appearance-control"><label>Appearance<select value={appearance.mode} onChange={e=>appearance.choose(e.target.value)}><option value="graphite">Graphite / Cyan (default)</option><option value="mint">Original / Mint</option><option value="light">Classic light</option><option value="dark">Classic dark</option><option value="system">System (classic)</option></select></label>{!appearance.saved&&<small role="status">Preference applies now but could not be saved.</small>}</div>}

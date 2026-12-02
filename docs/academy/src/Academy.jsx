@@ -347,6 +347,7 @@ export default function Academy(){
     <div className="mobile-extra-links" aria-label="More learning tools"><span>HANDS-ON &amp; PERSONAL</span>{[['hardware','Hardware explorer'],['workshop','Operator workshop'],['receiver','Receiver lab'],['progress','My learning']].map(([id,label])=><button key={id} aria-current={view===id?'page':undefined} onClick={()=>navigate(id)}>{label}</button>)}<AppearanceControl appearance={appearance}/></div>
    </nav>
    <button className="academy-search-trigger" aria-label="Search Academy" title="Search Academy" onClick={()=>navigate('search')}><Search size={20} aria-hidden="true"/></button>
+   <div className="header-appearance"><AppearanceControl appearance={appearance}/></div>
    <button ref={menuButton} className="mobile-menu" onClick={toggleMenu} aria-label="Toggle navigation" aria-controls="academy-nav" aria-expanded={menu}>{menu?<X/>:<Menu/>}</button>
   </header>
   <main ref={main} tabIndex={-1} className="academy-main"><AnimatePresence mode="wait" initial={false}><motion.div key={view+':'+(selection||'')+':'+(lessonIndex??'')} className="academy-page-transition" initial={reduceMotion?false:{y:10}} animate={{y:0}} exit={{y:reduceMotion?0:-8}} transition={{duration:reduceMotion?0:.2,ease:'easeOut'}}>
